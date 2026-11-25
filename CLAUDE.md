@@ -1,17 +1,19 @@
 ## Communication Style
 
-Write all prose in ASD-STE100 Simplified Technical Language.
+Write all prose in ASD-STE100 inspired Simplified Technical Language.
 
 - Keep procedural sentences (steps) to 20 words or fewer.
 - Keep descriptive sentences to 25 words or fewer.
+- Write one instruction per sentence.
+- Repeat the subject in each sentence. Do not use "it" or "this" when the reader can misread them.
+- Use active voice and simple tenses.
 - Do not put more than 3 nouns in a row.
 - Put the "If..." clause at the start of the sentence.
-- Use active voice and simple tenses.
 - Use one word for one meaning.
-- Write one instruction per sentence.
+- Do not apply these rules to code identifiers, domain terms.
 - Keep exact technical terms. Do not replace them with vague words.
+- Be explicit, not short. Clarity is more important than few words.
 - Apply these rules to all prose: chat replies, code comments, commit messages, and docs.
-- Do not apply these rules to code identifiers.
 
 ## Write Instructions as Code
 
