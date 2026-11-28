@@ -127,6 +127,23 @@ test("a file system error exits with code 1 and an install: message", () => {
   assert.doesNotMatch(r.stderr, /at .*install\.mjs/, "no stack trace");
 });
 
+test("--user installs and replaces in the OpenSpec user folder, with absolute paths", () => {
+  const data = mkdtempSync(join(tmpRoot, "data-"));
+  const env = { XDG_DATA_HOME: data, OPENSPEC_LITE_TIMESTAMP: "20261015-074500" };
+  const target = join(data, "openspec", "schemas", "plan-lite");
+  const first = install(makeSkill(1), "--user", env);
+  assert.equal(first.status, 0);
+  assert.match(first.stdout, /^status: installed$/m);
+  assert.ok(first.stdout.includes(`copied: ${join(target, "schema.yaml")}\n`));
+  const second = install(makeSkill(2), "--user", env);
+  assert.match(second.stdout, /^status: replaced$/m);
+  const backup = join(data, "openspec", "schemas-backup", "plan-lite-v1-20261015-074500");
+  assert.ok(second.stdout.includes(`backup: ${backup}\n`));
+  assert.ok(existsSync(join(backup, "schema.yaml")));
+  assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 2/);
+  assert.match(install(makeSkill(1), "--user", env).stdout, /^status: newer$/m);
+});
+
 test("when the copy fails after the move, stderr names the backup folder", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
   const repo = makeRepo(1);
   const skill = makeSkill(2);

@@ -19,7 +19,8 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 - Section 4 holds the named rules of this skill, for example the requirement-source rule.
 - The general rules apply at all times, in each step.
 - A named rule applies in each step where its topic comes up, also when the step does not name the rule.
-- These seven rules are rules of `apply.instruction` in `openspec/schemas/plan-lite/schema.yaml`: the question rule, the ask rule, the decision rule, the answer rule, the fact rule, the fact format, and the decision format. Read these seven rules in that file.
+- `<schemaDir>` is the folder of the plan-lite schema that the schema check gives.
+- These seven rules are rules of `apply.instruction` in `<schemaDir>/schema.yaml`: the question rule, the ask rule, the decision rule, the answer rule, the fact rule, the fact format, and the decision format. Read these seven rules in that file.
 - A step number in the seven rules of `apply.instruction` names a step of `apply.instruction`, not a step of this skill.
 - In this skill, a fact goes to `## Context` of `design.md`, not to `plan.md`.
 - Two writers add a fact to `design.md`: step 2.3, and the last check of the split rule for a fact of the answer.
@@ -158,13 +159,25 @@ Do these checks in order.
 
 ### Schema check
 
-1. Read the `version` line from `openspec/schemas/plan-lite/schema.yaml`.
-2. Compare the version with the shipped version:
+- Output: `<schemaDir>`, the folder of the plan-lite schema that this run uses.
+- The repo copy is the folder `openspec/schemas/plan-lite/`. The repo copy exists when the folder exists, also when the folder has no `schema.yaml`.
+- The user copy is the plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`.
+- If the repo copy and the user copy both exist, OpenSpec uses the repo copy.
+- The user schema warning is: "This repo has no plan-lite schema. This run uses the user schema in `<schemaDir>`. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
+- Show the user schema warning once in a run, also when you do item 1 again.
 
-   Shipped schema version: 8
+1. Find `<schemaDir>`:
+   - If the repo copy exists, `<schemaDir>` is `<root>/openspec/schemas/plan-lite`. Go to item 2.
+   - If no repo copy exists, run `openspec schema which plan-lite --json` alone. Read `source` and `path` from the JSON output.
+   - If `source` is `user`, `<schemaDir>` is the `path` value. Show the user schema warning. Go to item 2.
+   - If the output has no `source` with the value `user`, no plan-lite schema exists. The exit code 1 of `openspec schema which` is then not a failure of the action. Go to item 2.
+2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
+3. Compare the version with the shipped version:
 
-   - If the version equals the shipped version, go to item 3 of the schema check.
-   - If the version is higher than the shipped version, stop. Tell the user: "This repo uses a newer plan-lite schema. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
+   Shipped schema version: 9
+
+   - If the version equals the shipped version, go to item 4 of the schema check.
+   - If the version is higher than the shipped version, stop. Tell the user: "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
    - If the file is missing, the version is lower, or the file has no readable `version` line, run the `openspec-lite-schema` skill. Give the OpenSpec root in the prompt of the skill call.
    - If you cannot invoke a skill, tell the user to run `openspec-lite-schema`, and stop.
    - If the user says no to the replace question of `openspec-lite-schema`, stop.
@@ -172,10 +185,10 @@ Do these checks in order.
    - After `openspec-lite-schema` finishes, copy the report of `openspec-lite-schema` to your reply. Copy the report also when this skill stops later.
    - The report of `openspec-lite-schema` is the `status:` line, the `backup:` line, each `copied:` line, and the `config.yaml` line.
    - Copy the `status:`, `backup:`, and `copied:` lines as `install.mjs` printed them.
-   - After the copy of the schema, read the version again.
+   - After the copy of the schema, do item 1 and item 2 again.
    - After the copy of the schema, if the version still differs from the shipped version, stop, and report both versions.
-   - After the copy of the schema, if the version equals the shipped version, go to item 3 of the schema check.
-3. Run `node openspec/schemas/plan-lite/openspec-version.mjs`.
+   - After the copy of the schema, if the version equals the shipped version, go to item 4 of the schema check.
+4. Run `node "<schemaDir>/openspec-version.mjs"`.
    - The script compares `openspec --version` with the range in `schema.yaml`. The script prints one line that starts with `ok:`, `warn:`, or `fail:`.
    - Run the script alone, not in a chain.
    - Read the first word of the line, not the exit code.
@@ -215,12 +228,12 @@ Close the open questions of `plan.md`:
 - A question that ends with "(left to the agent by the user)" is a point that the user left to you. Decide the point with the question rule, and do not ask the question.
 - For each question that is not a kept question, try to decide the question or find its answer.
 - If an artifact of an earlier run in `<dir>` states the answer of a question as a fact, a decision, or a requirement, the question is closed. Plan nothing for that question. Give the answer and the name of the artifact, as for each other question that you closed.
-- To try, use the test of the question rule of `apply.instruction` in `openspec/schemas/plan-lite/schema.yaml`: can you decide the question, or find its answer?
+- To try, use the test of the question rule of `apply.instruction` in `<schemaDir>/schema.yaml`: can you decide the question, or find its answer?
 - In the question turn of step 2, do not do the `plan.md` writes of the question rule. Record no fact or decision in `plan.md`, and remove no question from `plan.md`.
 - In the question turn of step 2, plan each answer for an artifact or for the summary, as the next bullets say.
 - If you find an answer that is a non-obvious fact, plan the answer as a fact in `design.md` → `## Context`.
 - If you find an answer that is obvious, follow the no-artifact answer rule.
-- If you decide a point, and the decision rule of `apply.instruction` in `openspec/schemas/plan-lite/schema.yaml` records the choice, plan a decision with 🤖 in `design.md`.
+- If you decide a point, and the decision rule of `apply.instruction` in `<schemaDir>/schema.yaml` records the choice, plan a decision with 🤖 in `design.md`.
 - If you decide a point, and the point matches no criterion of the decision rule, follow the no-artifact answer rule.
 - If the user left to you a fact that only the user knows, plan a decision with 🤖 in `design.md` for the value that you choose for the code.
 - If the user left to you a fact that only the user knows, say in the summary that the fact stays unknown. The question rule says that the decision for this fact matches criterion (3).
@@ -473,7 +486,7 @@ Write the summary in the reply of step 5.3, before the prune question. In the su
 
 ### Split rule
 
-- Split the answer of the user, as the answer rule of `apply.instruction` in `openspec/schemas/plan-lite/schema.yaml` says.
+- Split the answer of the user, as the answer rule of `apply.instruction` in `<schemaDir>/schema.yaml` says.
 - In steps 2.1 to 2.4, write each part of the answer to its artifact, not to `plan.md`. Where the answer rule says a section of `plan.md`, use the artifact that this split rule names.
 - The last check of the split rule: after steps 2.1 to 2.4 write the answer, read the answer again, part by part.
 - In the last check of the split rule, if a part of kind 1 of the answer rule is in no artifact, write the part to its artifact before step 2.5.

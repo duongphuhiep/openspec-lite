@@ -1,5 +1,5 @@
 name: plan-lite
-version: 8
+version: 9
 openspec-version: ">=1.9.0 <2.0.0"
 description: Lightweight plan — goal, constraints, facts, decisions. No tasks. Upgradeable to spec-driven.
 artifacts:
@@ -25,6 +25,7 @@ apply:
     - If the OpenSpec root is not the current folder, start each root command with `cd <root> && `.
     - The `cd <root> && ` prefix does not count as a chain. A command with the prefix is a single command, also for the failure rule.
     - `<changeDir>` is the folder of the change.
+    - `<schemaDir>` is the folder of the plan-lite schema. If a skill gives `<schemaDir>`, use that folder. If no skill gives `<schemaDir>`, run `openspec schema which plan-lite --json` alone, and read the `path` value.
 
     ## General rules
 
@@ -79,7 +80,7 @@ apply:
     ## Step 1: Report the commit state of plan.md
 
     - Input: `<changeDir>/plan.md`.
-    - Run `node openspec/schemas/plan-lite/plan-status.mjs <changeDir>/plan.md`.
+    - Run `node "<schemaDir>/plan-status.mjs" <changeDir>/plan.md`.
     - Run the `plan-status.mjs` command alone, not in a chain.
     - If `plan-status.mjs` does not run, or prints an error, say nothing about commits, and go to step 2. The commit note is only information.
     - If `plan-status.mjs` prints a line, copy the line to the user as it is.
@@ -91,7 +92,7 @@ apply:
     - Input: `<changeDir>/tasks-preview.md`, and the output of `plan-hash.mjs`.
     - Output: the preview is current, stale, or absent.
     - If `<changeDir>/tasks-preview.md` does not exist, the preview is absent. Go to step 3.
-    - Run `node openspec/schemas/plan-lite/plan-hash.mjs <changeDir>/plan.md`. You do not need the exit code of `plan-hash.mjs`.
+    - Run `node "<schemaDir>/plan-hash.mjs" <changeDir>/plan.md`. You do not need the exit code of `plan-hash.mjs`.
     - If `plan-hash.mjs` prints a message that starts with `plan-hash:` and no hash, follow the failure rule. The message says what to fix in plan.md.
     - If the output has no hash and no `plan-hash:` message, the preview is stale. Do not compute the hash another way.
     - If the hash differs from the `plan-sha256` line in the preview header, the preview is stale.
@@ -382,7 +383,7 @@ apply:
 
     ## Exit-code rule
 
-    - To know the exit code of a command, run `node openspec/schemas/plan-lite/exit-code.mjs <command> <args...>`.
+    - To know the exit code of a command, run `node "<schemaDir>/exit-code.mjs" <command> <args...>`.
     - Run the `exit-code.mjs` command alone, not in a chain.
     - `exit-code.mjs` runs `<command>` in the current folder. If `<command>` must run in a folder that is not the OpenSpec root, start the call with `cd <folder> && `, and give the absolute path of `exit-code.mjs`. A command with the `cd <folder> && ` prefix is a single command.
     - Read the last line of the output: `exit: <code>`.

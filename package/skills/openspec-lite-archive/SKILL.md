@@ -212,13 +212,25 @@ The guard path:
 
 ### Schema check
 
-1. Read the `version` line from `openspec/schemas/plan-lite/schema.yaml`.
-2. Compare the version with the shipped version:
+- Output: `<schemaDir>`, the folder of the plan-lite schema that this run uses.
+- The repo copy is the folder `openspec/schemas/plan-lite/`. The repo copy exists when the folder exists, also when the folder has no `schema.yaml`.
+- The user copy is the plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`.
+- If the repo copy and the user copy both exist, OpenSpec uses the repo copy.
+- The user schema warning is: "This repo has no plan-lite schema. This run uses the user schema in `<schemaDir>`. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
+- Show the user schema warning once in a run, also when you do item 1 again.
 
-   Shipped schema version: 8
+1. Find `<schemaDir>`:
+   - If the repo copy exists, `<schemaDir>` is `<root>/openspec/schemas/plan-lite`. Go to item 2.
+   - If no repo copy exists, run `openspec schema which plan-lite --json` alone. Read `source` and `path` from the JSON output.
+   - If `source` is `user`, `<schemaDir>` is the `path` value. Show the user schema warning. Go to item 2.
+   - If the output has no `source` with the value `user`, no plan-lite schema exists. The exit code 1 of `openspec schema which` is then not a failure of the action. Go to item 2.
+2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
+3. Compare the version with the shipped version:
 
-   - If the version equals the shipped version, go to item 3 of the schema check.
-   - If the version is higher than the shipped version, stop. Tell the user: "This repo uses a newer plan-lite schema. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
+   Shipped schema version: 9
+
+   - If the version equals the shipped version, go to item 4 of the schema check.
+   - If the version is higher than the shipped version, stop. Tell the user: "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
    - If the file is missing, the version is lower, or the file has no readable `version` line, run the `openspec-lite-schema` skill. Give the OpenSpec root in the prompt of the skill call.
    - If you cannot invoke a skill, tell the user to run `openspec-lite-schema`, and stop.
    - If the user says no to the replace question of `openspec-lite-schema`, stop.
@@ -226,10 +238,10 @@ The guard path:
    - After `openspec-lite-schema` finishes, copy the report of `openspec-lite-schema` to your reply. Copy the report also when this skill stops later.
    - The report of `openspec-lite-schema` is the `status:` line, the `backup:` line, each `copied:` line, and the `config.yaml` line.
    - Copy the `status:`, `backup:`, and `copied:` lines as `install.mjs` printed them.
-   - After the copy of the schema, read the version again.
+   - After the copy of the schema, do item 1 and item 2 again.
    - After the copy of the schema, if the version still differs from the shipped version, stop, and report both versions.
-   - After the copy of the schema, if the version equals the shipped version, go to item 3 of the schema check.
-3. Run `node openspec/schemas/plan-lite/openspec-version.mjs`.
+   - After the copy of the schema, if the version equals the shipped version, go to item 4 of the schema check.
+4. Run `node "<schemaDir>/openspec-version.mjs"`.
    - The script compares `openspec --version` with the range in `schema.yaml`. The script prints one line that starts with `ok:`, `warn:`, or `fail:`.
    - Run the script alone, not in a chain.
    - Read the first word of the line, not the exit code.

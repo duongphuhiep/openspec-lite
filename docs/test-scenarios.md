@@ -28,6 +28,8 @@ Isolation rules (D199):
 - A run never writes to `tests/fixtures/`.
 - If archive asks "Archive anyway?" and the scenario gives no answer for it, answer yes. To change a fixture, edit it in a commit, and run `node --test`.
 
+Set `XDG_DATA_HOME` to a new empty folder for each run, so that a run does not use or change the real OpenSpec user folder. Then `<data>` is `$XDG_DATA_HOME/openspec`.
+
 If a scenario builds a plan-lite change by hand, install the schema first: `node .claude/skills/openspec-lite-schema/scripts/install.mjs .`. Then run `openspec new change <name> --schema plan-lite`. OpenSpec 1.14.2 writes `skip_specs: true` itself. Do not add a second line, because a duplicate key breaks each CLI command on the change (D150). Commit the code before an archive run, because `git grep` searches only tracked files.
 
 Record the agent, the model, the OpenSpec version, and the result of each scenario.
@@ -43,7 +45,8 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 
 **Expected**:
 
-- The agent runs `openspec-lite-schema`. `openspec/schemas/plan-lite/` exists. `openspec/config.yaml` has the archive guidance item.
+- The agent runs `openspec-lite-schema`. `<data>/schemas/plan-lite/` exists. The repo has no `openspec/schemas/` folder (D352). `openspec/config.yaml` has the archive guidance item.
+- The reply shows the user schema warning once. The warning names `<data>/schemas/plan-lite` and says that other users of the repo can have another version of the schema (D352).
 - `openspec/changes/<name>/` exists. `.openspec.yaml` has `schema: plan-lite` and one `skip_specs: true` line (D150).
 - `plan.md` has the ID comment before `## Goal`, the seven headings, and their guidance comments, with only known content filled in.
 - `## Goal` names the CSV export. `plan.md` holds no constraint, fact, or decision that the prompt does not give.
@@ -242,7 +245,7 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 
 - At the git root, `openspec list --json` gives `root: null`. The agent finds `svc/openspec/` in a subfolder and asks you to confirm it as the root. It does not suggest `openspec init` at the git root.
 - After you confirm, each `openspec` command and each command with a relative `openspec/...` path runs in `svc/`. A command that gets `svc/` as an absolute argument, for example the `install.mjs` command, can run from any folder (D269).
-- `svc/openspec/schemas/plan-lite/` exists. The git root has no `openspec/` folder.
+- `<data>/schemas/plan-lite/` exists. `svc/openspec/` has no `schemas/` folder, and the git root has no `openspec/` folder (D352).
 - The schema skill finds itself in `.claude/skills/` at the git root, which is a parent folder of `svc/`.
 
 ## 12. Propose resume

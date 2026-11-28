@@ -4977,3 +4977,21 @@ This revises D323.
 3. No change for the defects that the model causes while the skill text is clear, and for three defects that the triage did not confirm: the kept `proposal.md` gap on a resumed upgrade, the fact ADR for a test-runner quirk, and the stock `/opsx:apply` branch in scenario 4.
 
 **Rationale**: the user asked to run all scenarios, to ignore the defects that the model causes, and to confirm and fix each defect that a skill or a scenario causes. Run: `.scenario-runs/20261116-6315f62-full/`. Result: 42 of 49 runs and 318 of 325 checks pass. Scenario 4 failed in 2 of 2 runs, because the answer parts of how to build the page went to the Goal as a second outcome. On 77bf20a, both runs recorded them as a decision. `git show 8cec8af` shows that D348 changed "adds work to the change" to "adds work for an outcome of the Goal", and gave no test for a new outcome. Confirmation run of item 1: scenario 4 ×2 on the working tree passes 2/2 runs and 22/22 checks, 1.657 USD (`group-K.md`). In both runs, the Goal is unchanged and the scaffold is D1 with no 🤖. The same run found item 2: both runs wrote criterion (3) in the 🤖 table, as the skill allows. A second confirmation run on 5daa4d1 (scenarios 1, 3, 22a, 22b, 23a, `group-L.md`) passes 4/5 runs and 27/28 checks, 2.491 USD. The only failure is the end order of 23a, which D351 does not touch (class llm). In 22a, "The CSV export uses the same date code" stays a decision with no 🤖, and the Goal keeps its two outcomes.
+
+---
+
+## D352: User Schema Fallback When the Repo Has No plan-lite Schema
+
+**Decision**:
+
+1. If the repo has no repo copy `openspec/schemas/plan-lite/`, the skills use the user copy in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`. The schema check reads the folder from `openspec schema which plan-lite --json`, when `source` is `user`.
+2. When the skills use the user copy, the schema check shows the user schema warning once in the run, and continues. The warning names the folder and the risk: other users of the repo can have another version of the schema.
+3. The repo copy keeps priority. If the repo copy exists, also with no `schema.yaml`, the skills use the repo copy, as before.
+4. The skills and `apply.instruction` use `<schemaDir>`, the folder that the schema check gives, in place of the fixed path `openspec/schemas/plan-lite/`, for `schema.yaml` and for each script. `apply.instruction` tells stock `/opsx:apply` to read `<schemaDir>` from `openspec schema which plan-lite --json`.
+5. `openspec-lite-schema` picks the target. The target is the repo copy if the repo copy exists, or if the prompt asks for the repo. In each other case, the target is the user copy. So the first run in a repo with no schema installs the user copy.
+6. A lower user copy is replaced with no question. The old user copy moves to `<data>/schemas-backup/`.
+7. `install.mjs` gets the form `node install.mjs --user`. Its target follows `getGlobalDataDir()` of OpenSpec. Its output paths are absolute.
+8. The newer schema message names `<schemaDir>`, because the newer schema can be the user copy.
+9. The schema `version` goes from 8 to 9, because `schema.yaml` changed (D109).
+
+**Rationale**: the user installs openspec-lite in the user scope, and asked to remove the need for a repo copy in each repo. The user accepts the risk that two users of one repo use two versions of the schema, and asked for a warning only. The fallback cannot be `assets/plan-lite/` of the installed skill, because the OpenSpec CLI does not read that folder, so `openspec new change --schema plan-lite` fails. The OpenSpec user folder is the second level of the schema resolution order of the CLI, so the CLI and the skills use the same folder. The user chose the user copy as the target of a first install, and no question before the replace of a user copy: the user copy belongs to one user only. This decision also corrects an earlier claim of this session: a skill already stops when the repo schema is newer than its shipped version, so no new version guard is necessary.

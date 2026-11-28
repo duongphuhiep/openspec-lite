@@ -85,6 +85,18 @@ The CLI looks for `<name>/schema.yaml` in this order:
 
 In 1.14.2, a schema name with `/`, `\`, `.`, `..`, a drive letter, or an absolute path resolves to null.
 
+**User folder** (source: `dist/core/global-config.js` `getGlobalDataDir()`, 1.9.0 and 1.14.2, checked 2026-11-28): `<data>` is `$XDG_DATA_HOME/openspec` if `XDG_DATA_HOME` is set, on all platforms. Else it is `%LOCALAPPDATA%\openspec` on Windows (`~\AppData\Local\openspec` if `LOCALAPPDATA` is not set). Else it is `~/.local/share/openspec`. The user schemas are in `<data>/schemas/`. The resolver lists each folder in `<data>/schemas/` as a schema, so a backup folder must be outside it.
+
+**`openspec schema which <name> --json`** (source: `dist/commands/schema.js` of 1.9.0, and runs on 1.14.2, 2026-11-28):
+
+- The command exists in 1.9.0. It uses `process.cwd()` as the project root, so run it from the OpenSpec root.
+- On a match, it prints `{"name", "source", "path", "shadows"}` on stdout and exits 0. `source` is `project`, `user`, or `package`. `path` is absolute.
+- With no match, it prints `{"error": "Schema '<name>' not found", "available": [...]}` on stdout and exits 1.
+- It prints the line "Note: Schema commands are experimental and may change." on stderr, not on stdout.
+- A project copy shadows a user copy: `source` is `project`, and `shadows` lists the user copy.
+- A project folder `openspec/schemas/<name>/` with no `schema.yaml` does not shadow: `source` is `user`.
+- With only a user copy, `openspec new change --schema plan-lite` and `openspec status` work. `openspec instructions` gives no schema folder in its JSON.
+
 ---
 
 ## OpenSpec: `new change --schema`

@@ -115,7 +115,14 @@ apm update
 - **`openspec-lite-apply`**: implements the change from `plan.md`. It uses `tasks-preview.md` as a guide.
 - **`openspec-lite-upgrade`**: upgrades a plan-lite change to spec-driven, at any time, if your team convention requires stock OpenSpec.
 - **`openspec-lite-archive`**: archives the change. It promotes selected items to specs and ADRs.
-- **`openspec-lite-schema`**: installs or replaces the plan-lite schema in the repo. It moves an old copy to `openspec/schemas-backup/`. The other skills check the schema version and run it when necessary.
+- **`openspec-lite-schema`**: installs or replaces the plan-lite schema. It moves an old copy to a `schemas-backup/` folder. The other skills check the schema version and run it when necessary.
+
+### Where the schema lives
+
+- If the repo has `openspec/schemas/plan-lite/`, the skills use the repo copy. The whole team then uses one schema version. Commit the folder.
+- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/` (or `$XDG_DATA_HOME/openspec/...`). Each run shows a warning, because other users of the repo can have another version.
+- On the first run in a repo with no schema, `openspec-lite-schema` installs the user copy. It replaces an old user copy with no question.
+- To put the schema in the repo, ask `openspec-lite-schema` to install the schema in the repo.
 
 To implement, use `openspec-lite-apply`. Stock `/opsx:apply` also follows the plan-lite rules of `apply.instruction`, also with `tasks-preview.md` as a guide. `openspec-lite-apply` adds three things: it commits `plan.md` as a checkpoint before it starts, it ignores the checkbox text of the CLI, and it stops when `plan.md` is missing.
 

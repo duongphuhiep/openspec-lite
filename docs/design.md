@@ -158,16 +158,16 @@ The five workflow skills are propose, tasks-preview, apply, upgrade, and archive
 
 **Schema check** (D44, D56, D81): Do this after change selection and the change schema guard, before any other step. propose has no change yet. It first asks the split question and the Level 1 question (see openspec-lite-propose), then starts here (D93, D148).
 
-1. Read `version` from `openspec/schemas/plan-lite/schema.yaml` in the target repo.
-2. Compare it with the shipped version. Each workflow skill holds the line `Shipped schema version: <n>` (D87). The number must equal `version` in `assets/plan-lite/schema.yaml` (D66).
-   - The file is missing, its version is lower, or it has no readable `version` line: run `openspec-lite-schema`, with the OpenSpec root in the prompt of the skill call (D110, D342). If the user says no to the replace question of `openspec-lite-schema`, stop (D343). After the copy, read the version again. If it still differs from the shipped version, stop and report both versions. Otherwise, continue with the next step of the calling skill, in the same turn (D93, D114). The end summary of the calling skill copies the schema report: the `status:`, `backup:`, and each `copied:` line of `install.mjs`, as they are (D121, D192).
-   - Its version is higher: stop. Tell the user: "This repo uses a newer plan-lite schema. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`." A minor or patch tag can bump the schema, so `apm update` usually fixes it. Only a breaking schema change needs the next major tag (D93, D109).
-3. From the OpenSpec root, run `node openspec/schemas/plan-lite/openspec-version.mjs`. It prints one line that starts with `ok:`, `warn:`, or `fail:`. The agent runs it alone, reads the first word of the line, not the exit code, and does not compare the versions itself (D175, D192). On `fail:`, show the line, and stop (D93). On `warn:`, show the line as a warning, and continue. In both cases, point to the compatibility table at `https://github.com/duongphuhiep/openspec-lite#compatibility`. The installed package has no README.
+1. Find `<schemaDir>`, the folder of the plan-lite schema that the run uses (D352). The repo copy is the folder `openspec/schemas/plan-lite/`, also when the folder has no `schema.yaml` (D343). If the repo copy exists, `<schemaDir>` is the repo copy. If no repo copy exists, run `openspec schema which plan-lite --json` alone. If `source` is `user`, `<schemaDir>` is the `path` value, and the skill shows the user schema warning once in the run: "This repo has no plan-lite schema. This run uses the user schema in `<schemaDir>`. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo." The skill then continues. If the output has no `source: user`, no plan-lite schema exists, and the exit code 1 is not a failure. The skill does not test `source: project`, because a repo copy with no `schema.yaml` does not shadow the user copy for OpenSpec.
+2. Read `version` from `<schemaDir>/schema.yaml`. Compare it with the shipped version. Each workflow skill holds the line `Shipped schema version: <n>` (D87). The number must equal `version` in `assets/plan-lite/schema.yaml` (D66).
+   - The file is missing, its version is lower, or it has no readable `version` line: run `openspec-lite-schema`, with the OpenSpec root in the prompt of the skill call (D110, D342). If the user says no to the replace question of `openspec-lite-schema`, stop (D343). After the copy, do item 1 and the read of the version again, because a first install in the user folder gives the `<schemaDir>` only then (D352). If it still differs from the shipped version, stop and report both versions. Otherwise, continue with the next step of the calling skill, in the same turn (D93, D114). The end summary of the calling skill copies the schema report: the `status:`, `backup:`, and each `copied:` line of `install.mjs`, as they are (D121, D192).
+   - Its version is higher: stop. Tell the user: "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`." A minor or patch tag can bump the schema, so `apm update` usually fixes it. Only a breaking schema change needs the next major tag (D93, D109).
+3. From the OpenSpec root, run `node "<schemaDir>/openspec-version.mjs"`. The scripts of the schema find `schema.yaml` from their own folder, so they run from the user copy too (D352). It prints one line that starts with `ok:`, `warn:`, or `fail:`. The agent runs it alone, reads the first word of the line, not the exit code, and does not compare the versions itself (D175, D192). On `fail:`, show the line, and stop (D93). On `warn:`, show the line as a warning, and continue. In both cases, point to the compatibility table at `https://github.com/duongphuhiep/openspec-lite#compatibility`. The installed package has no README.
 
 **Plan hash** (D72): From the OpenSpec root, run:
 
 ```sh
-node openspec/schemas/plan-lite/plan-hash.mjs <changeDir>/plan.md
+node "<schemaDir>/plan-hash.mjs" <changeDir>/plan.md
 ```
 
 If it prints a `plan-hash:` message and no hash (exit code 1), follow the failure rule, so that the stop also names each file that the run changed. The agent reads the output, not the exit code. The message says what to fix in `plan.md` (D93, D99, D212, D345).
@@ -180,19 +180,21 @@ If it prints a `plan-hash:` message and no hash (exit code 1), follow the failur
      1. Project folders: in the OpenSpec root, then in each parent folder, check `.agents/skills/`, `.claude/skills/`, `.kiro/skills/`, `.grok/skills/`, and then `apm_modules/` (D99).
      2. User folders, only after all project folders: `~/.claude/skills/`, `~/.agents/skills/`, `~/.config/opencode/skills/`.
   3. If no path has the folder, stop and tell the user.
-- Then compare the repo version with the shipped version. Read the shipped version from `<skillDir>/assets/plan-lite/schema.yaml` (D93, D99). Read only the `version` line of each `schema.yaml` (D344). If the shipped `schema.yaml` is missing or has no readable version, stop, and tell the user to reinstall openspec-lite (D342):
+- Pick the target (D352). If the repo copy exists, the target is the repo copy. If no repo copy exists, and the prompt asks to install the schema in the repo, the target is the repo copy. In each other case, the target is the user copy in the OpenSpec user folder: `$XDG_DATA_HOME/openspec/schemas/plan-lite/`, else `%LOCALAPPDATA%\openspec\schemas\plan-lite\` on Windows, else `~/.local/share/openspec/schemas/plan-lite/`. `<targetDir>` is the folder of the target. For the user copy, the skill reads `<targetDir>` from `openspec schema which plan-lite --json`.
+- Then compare the installed version with the shipped version. Read the shipped version from `<skillDir>/assets/plan-lite/schema.yaml` (D93, D99). Read only the `version` line of each `schema.yaml` (D344). If the shipped `schema.yaml` is missing or has no readable version, stop, and tell the user to reinstall openspec-lite (D342):
   - Higher: stop, with the same message as the schema check.
-  - Equal: say "already current". Skip the install, but still do the archive guidance step, which is idempotent. To repair a damaged schema, the user deletes `openspec/schemas/plan-lite/` and runs the skill again (D101, D107).
+  - Equal: say "already current". Skip the install, but still do the archive guidance step, which is idempotent. To repair a damaged schema, the user deletes `<targetDir>` and runs the skill again (D101, D107).
   - Lower, missing, or no readable version: continue.
-- The repo copy is the folder `openspec/schemas/plan-lite/`, also when the folder has no `schema.yaml` (D343). If a repo copy exists, ask the user: "This replaces `openspec/schemas/plan-lite/` (v<old> → v<new>). The old folder moves to `openspec/schemas-backup/`. Proceed?" If the repo copy has no readable version, the question writes `unknown` in place of `v<old>` (D344). End the turn, and wait. Do not run the install script before a yes. On no, stop (D114).
-- Run the install script with the OpenSpec root as its argument. Do not read the schema content into the conversation (D98, D111):
+- The repo copy is the folder `openspec/schemas/plan-lite/`, also when the folder has no `schema.yaml` (D343). A lower user copy is replaced with no question, because the user copy belongs to this user only (D352). If the target is the repo copy and the repo copy exists, ask the user: "This replaces `openspec/schemas/plan-lite/` (v<old> → v<new>). The old folder moves to `openspec/schemas-backup/`. Proceed?" If the repo copy has no readable version, the question writes `unknown` in place of `v<old>` (D344). End the turn, and wait. Do not run the install script before a yes. On no, stop (D114).
+- Run the install script with the OpenSpec root as its argument, or with `--user` for the user copy. Do not read the schema content into the conversation (D98, D111, D352):
 
   ```sh
   node "<skillDir>/scripts/install.mjs" "<root>"
+  node "<skillDir>/scripts/install.mjs" --user
   ```
 
   `install.mjs` contract (D98, D101, D102):
-  - Usage: `node install.mjs <repoRoot>`. It finds its own `assets/plan-lite/` through `import.meta.url`.
+  - Usage: `node install.mjs <repoRoot>` or `node install.mjs --user`. It finds its own `assets/plan-lite/` through `import.meta.url`. With `--user`, the target is `<data>/schemas/plan-lite/`, and `<data>` follows `getGlobalDataDir()` of OpenSpec. The backup goes to `<data>/schemas-backup/`, because OpenSpec reads each folder in `<data>/schemas/` as a schema. The output paths are absolute with `--user`, and relative to `<repoRoot>` without it (D352).
   - It reads each version from the line `^version:\s*["']?(\d+)["']?\s*(?:#.*)?$` in `schema.yaml`, with no YAML library. Quotes and a trailing comment are allowed (D106).
   - Shipped version missing or not readable: exit 3.
   - No repo copy: copy. A repo copy with no readable version counts as lower.
@@ -200,7 +202,7 @@ If it prints a `plan-hash:` message and no hash (exit code 1), follow the failur
   - Repo version equal: copy nothing.
   - Repo version higher: copy nothing, exit 2.
   - Output: one line `status: installed`, `replaced`, `current`, or `newer`. Then `backup: <path>` if it made a backup, and `copied: <path>` for each file. Exit 0 on `installed`, `replaced`, and `current`.
-  - A file system error: exit 1, with `install: <message>` on stderr and no stack trace. If the old schema already moved, a second line `install: the old schema is in <path>` names the backup folder (D106). If a repo copy existed and the output has no such line, the old schema did not move: the skill tells the user that `openspec/schemas/plan-lite/` still holds it, and does not tell the user to delete the folder (D347). In each other case, also on a first install, the skill tells the user to delete `openspec/schemas/plan-lite/` if it exists, because it can be a partial copy, then to fix the error and to run the skill again (D348). The skill tests only this exact line, because the error message of a failed move also names the old schema folder (D350). The schema skill reads these cases from the output, not from the exit code, because the skills do not use `echo $?` (D271).
+  - A file system error: exit 1, with `install: <message>` on stderr and no stack trace. If the old schema already moved, a second line `install: the old schema is in <path>` names the backup folder (D106). If the target existed and the output has no such line, the old schema did not move: the skill tells the user that `<targetDir>` still holds it, and does not tell the user to delete the folder (D347). In each other case, also on a first install, the skill tells the user to delete `<targetDir>` if it exists, because it can be a partial copy, then to fix the error and to run the skill again (D348). The skill tests only this exact line, because the error message of a failed move also names the old schema folder (D350). The schema skill reads these cases from the output, not from the exit code, because the skills do not use `echo $?` (D271).
 - Add this item to `operations.archive.guidance` in `openspec/config.yaml`, if the list does not have it yet. `guidance` must be a YAML list (D95):
 
   ```yaml
@@ -220,7 +222,7 @@ If it prints a `plan-hash:` message and no hash (exit code 1), follow the failur
   - If the create or the edit fails, or the file is not valid YAML after it, restore the file once if the file on disk changed (D349), and report the block for a manual edit. The restore of a created file is a delete (D346). If the restore fails, say that OpenSpec ignores the whole file until the user fixes it (D345).
 
 - Report the copied files, the backup path, and the guidance item that the run added, or the reason why the run did not add it (D346). Do not use `git diff` or `git status`. Tell the user to compare and delete the backup.
-- Run `git rev-parse --show-toplevel` from the OpenSpec root (D343). In a git repo, tell the user to commit each of `openspec/schemas/plan-lite/` and `openspec/config.yaml` that the run changed. If the run changed no file, say nothing about commits (D342).
+- Run `git rev-parse --show-toplevel` from the OpenSpec root (D343). If the target is the user copy, tell the user that each repo with no repo copy uses the user copy, and that other users of such a repo can have another version (D352). In a git repo, tell the user to commit each of `openspec/schemas/plan-lite/` and `openspec/config.yaml` that the run changed. If the run changed no file, say nothing about commits (D342).
 
 ### openspec-lite-propose (D10, D26, D28, D68, D78, D80, D148, D168, D169, D182, D184, D316, D318)
 
@@ -261,7 +263,7 @@ If it prints a `plan-hash:` message and no hash (exit code 1), follow the failur
 - Get `<hash>` with the plan hash command.
 - Overwrite the old file.
 - At the end, after the end summary, give a tip in one sentence: `openspec-lite-upgrade` can convert the change to a stock spec-driven change, if the team convention requires one. Do not recommend the upgrade. The tip has low priority, so it comes before the items that the user must act on. Then tell the user to read the preview and what to do on disagreement. Then recommend `openspec-lite-apply` as the next step. The open questions come last. If a reply runs the end step again, the tip does not repeat (D317, D318).
-- At the start, run `node openspec/schemas/plan-lite/plan-status.mjs <plan.md>` alone. If it prints a line, commit only `plan.md`, with `git add -- <plan.md>` and `git commit -m "plan.md: checkpoint before tasks-preview" -- <plan.md>`, so that a file that the user staged stays out of the commit. Tell the user about the commit, and continue. If it prints nothing, say nothing about commits (D171, D193, D290).
+- At the start, run `node "<schemaDir>/plan-status.mjs" <plan.md>` alone. If it prints a line, commit only `plan.md`, with `git add -- <plan.md>` and `git commit -m "plan.md: checkpoint before tasks-preview" -- <plan.md>`, so that a file that the user staged stays out of the commit. Tell the user about the commit, and continue. If it prints nothing, say nothing about commits (D171, D193, D290).
 - The ID rule of the preview allows the IDs in the reply to the user, and wins over the ID comment of an older `plan.md` (D294).
 - Record in `plan.md`, with no question (D171). Edit only `## Facts`, `## Decisions`, and `## Open Questions`. The plan hash does not cover them, so the preview stays current.
   - **Fact**, when you find it: each non-obvious fact, with its source, and a source emoji at the start: 👤 📖 🎫 📊 🌐 🔬 🔍 (D226). An answer of the user is a source of a non-obvious fact, and a 👤 fact is always non-obvious. The fact is written so that it stays true after the change. The agent does not change an existing fact only to add an emoji (D227). An obvious fact or a well-known fact is not recorded. If it is the reason of a 🤖 decision, it goes into the "because" part of that decision. A decision with no 🤖 gets no such fact (D192, D346). A sentence that states a choice is a decision, not a fact (D192). A non-obvious fact needs one of these to find: a run or a test result; research of remote sources, for example documentation on the internet, another repo, logs, or a remote database; a long analysis of the code; or other work that is worth an agent to find it. A fact that a reader can easily deduce from the code is never a non-obvious fact, also if a run found it. A run alone is not enough: the result must be one that a reader cannot see in the code or in the file list. This includes each error or output of a tool that makes the agent change what it does (D172), unless a reader can see the output in the code (D200, D271). The agent reads an exit code with `exit-code.mjs`, not with `echo $?` (D197). No guess, no fact that a reader can easily deduce from the code (also if a run found it, D186; a run is not enough if a reader can see the result in the code or the file list, D198), and no numbers that soon go out of date (D136, D174, D184).
@@ -372,6 +374,7 @@ How to read these steps:
 - If the OpenSpec root is not the current folder, start each root command with `cd <root> && `.
 - The `cd <root> && ` prefix does not count as a chain. A command with the prefix is a single command, also for the failure rule.
 - `<changeDir>` is the folder of the change.
+- `<schemaDir>` is the folder of the plan-lite schema. If a skill gives `<schemaDir>`, use that folder. If no skill gives `<schemaDir>`, run `openspec schema which plan-lite --json` alone, and read the `path` value.
 
 ## General rules
 
@@ -426,7 +429,7 @@ How to read these steps:
 ## Step 1: Report the commit state of plan.md
 
 - Input: `<changeDir>/plan.md`.
-- Run `node openspec/schemas/plan-lite/plan-status.mjs <changeDir>/plan.md`.
+- Run `node "<schemaDir>/plan-status.mjs" <changeDir>/plan.md`.
 - Run the `plan-status.mjs` command alone, not in a chain.
 - If `plan-status.mjs` does not run, or prints an error, say nothing about commits, and go to step 2. The commit note is only information.
 - If `plan-status.mjs` prints a line, copy the line to the user as it is.
@@ -438,7 +441,7 @@ How to read these steps:
 - Input: `<changeDir>/tasks-preview.md`, and the output of `plan-hash.mjs`.
 - Output: the preview is current, stale, or absent.
 - If `<changeDir>/tasks-preview.md` does not exist, the preview is absent. Go to step 3.
-- Run `node openspec/schemas/plan-lite/plan-hash.mjs <changeDir>/plan.md`. You do not need the exit code of `plan-hash.mjs`.
+- Run `node "<schemaDir>/plan-hash.mjs" <changeDir>/plan.md`. You do not need the exit code of `plan-hash.mjs`.
 - If `plan-hash.mjs` prints a message that starts with `plan-hash:` and no hash, follow the failure rule. The message says what to fix in plan.md.
 - If the output has no hash and no `plan-hash:` message, the preview is stale. Do not compute the hash another way.
 - If the hash differs from the `plan-sha256` line in the preview header, the preview is stale.
@@ -729,7 +732,7 @@ When the checks are done, go to step 6.
 
 ## Exit-code rule
 
-- To know the exit code of a command, run `node openspec/schemas/plan-lite/exit-code.mjs <command> <args...>`.
+- To know the exit code of a command, run `node "<schemaDir>/exit-code.mjs" <command> <args...>`.
 - Run the `exit-code.mjs` command alone, not in a chain.
 - `exit-code.mjs` runs `<command>` in the current folder. If `<command>` must run in a folder that is not the OpenSpec root, start the call with `cd <folder> && `, and give the absolute path of `exit-code.mjs`. A command with the `cd <folder> && ` prefix is a single command.
 - Read the last line of the output: `exit: <code>`.
