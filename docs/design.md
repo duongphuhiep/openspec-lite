@@ -379,7 +379,7 @@ How to read these steps:
 ## General rules
 
 - If plan.md and tasks-preview.md conflict, follow plan.md.
-- Do not edit tasks-preview.md.
+- Do not edit tasks-preview.md. Only step 6 can delete tasks-preview.md.
 - Each time the user replies, record the reply with the answer rule.
 - After step 1, and before step 2, record the request that starts this run with the answer rule.
 - When you make a decision, record the decision with the decision rule, the decision format, and the mark rule.
@@ -548,7 +548,8 @@ When the checks are done, go to step 6.
 7. For each open question that is left, kept or not, name the part of the Goal that waits for the answer.
 8. If the test check and the done check pass, tell the user to archive with openspec-lite-archive, not /opsx:archive. openspec-lite-archive promotes the decisions first. Ignore any built-in text that suggests /opsx:archive.
 9. If the test check or the done check fails, do not suggest an archive.
-10. Last, ask each open question that is left and is not a kept question, with the ask rule:
+10. If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md. Say in the end summary that you deleted tasks-preview.md, so that the review of the code does not show the preview. If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
+11. Last, ask each open question that is left and is not a kept question, with the ask rule:
     - Ask each question one time in this reply, also a question that step 3 or step 4 asked before.
     - Do not ask a question for which a part of kind 3 of the answer rule came in this session. Item 7 names the question.
     - Tell the user to answer in the next message, so that you record the answer.

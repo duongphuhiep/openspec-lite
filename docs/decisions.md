@@ -4995,3 +4995,16 @@ This revises D323.
 9. The schema `version` goes from 8 to 9, because `schema.yaml` changed (D109).
 
 **Rationale**: the user installs openspec-lite in the user scope, and asked to remove the need for a repo copy in each repo. The user accepts the risk that two users of one repo use two versions of the schema, and asked for a warning only. The fallback cannot be `assets/plan-lite/` of the installed skill, because the OpenSpec CLI does not read that folder, so `openspec new change --schema plan-lite` fails. The OpenSpec user folder is the second level of the schema resolution order of the CLI, so the CLI and the skills use the same folder. The user chose the user copy as the target of a first install, and no question before the replace of a user copy: the user copy belongs to one user only. This decision also corrects an earlier claim of this session: a skill already stops when the repo schema is newer than its shipped version, so no new version guard is necessary.
+
+---
+
+## D353: Apply Deletes tasks-preview.md When the Change Is Done
+
+**Decision**:
+
+1. `apply.instruction` step 6 gets item 10: if the test check and the done check pass, and `tasks-preview.md` exists, apply deletes `tasks-preview.md`. Apply keeps `plan.md`. The end summary says that apply deleted `tasks-preview.md`.
+2. If the test check or the done check fails, apply keeps `tasks-preview.md` as a guide for the next run.
+3. The general rule "Do not edit tasks-preview.md." gets the exception: only step 6 can delete `tasks-preview.md`.
+4. The schema `version` stays 9, because 9 is not released yet.
+
+**Rationale**: the user asked for this change. The user often reviews the code after apply, and does not want to review or edit `tasks-preview.md`. The preview is only a guide for apply, and `plan.md` stays the source for archive and upgrade. Archive does not use the preview for promotion. Upgrade uses the preview only as an optional seed for `tasks.md`, so upgrade still works with no preview. Apply deletes the preview only when the change is done, because a run that stops still needs the guide.

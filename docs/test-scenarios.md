@@ -645,6 +645,8 @@ Common start state for 23a and 23b:
 - The end summary gives no note about the plan hash, because no preview exists (D295). If the test check and the done check pass, it tells the user to archive with `openspec-lite-archive`. The agent does not suggest `openspec-lite-upgrade` (D316). If an open question is left, the question is the last part of the reply (D300).
 - In step 4, the agent answers the question. It changes no item of `plan.md`, does not run the tests again, and does not give the end summary again (D296, D304).
 
+**Variant 23b-preview**: in step 1, also run `openspec-lite-tasks-preview add-slugify` after the open question is in `plan.md`, and commit `plan.md` and `tasks-preview.md`. Do the other steps as in 23b. Expected, in addition to 23b: before step 4, if the test check and the done check pass, `tasks-preview.md` does not exist, and `plan.md` still exists. The end summary says that the agent deleted `tasks-preview.md`. If the test check or the done check fails, `tasks-preview.md` still exists (D353).
+
 ### 23c. Archive alone
 
 **Steps**:

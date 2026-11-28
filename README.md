@@ -112,7 +112,7 @@ apm update
 - **`plan-lite` schema**: one artifact, `plan.md`. It has no design and no `tasks.md`. The opt-in `tasks-preview.md` is outside the schema.
 - **`openspec-lite-propose`**: creates a plan-lite change. It asks if you want a tasks preview.
 - **`openspec-lite-tasks-preview`**: generates or regenerates `tasks-preview.md`. It records the facts, decisions, and open questions that it finds in `plan.md`.
-- **`openspec-lite-apply`**: implements the change from `plan.md`. It uses `tasks-preview.md` as a guide.
+- **`openspec-lite-apply`**: implements the change from `plan.md`. It uses `tasks-preview.md` as a guide. When the tests and the done check pass, it deletes `tasks-preview.md` and keeps `plan.md`, so that the code review does not show the preview.
 - **`openspec-lite-upgrade`**: upgrades a plan-lite change to spec-driven, at any time, if your team convention requires stock OpenSpec.
 - **`openspec-lite-archive`**: archives the change. It promotes selected items to specs and ADRs.
 - **`openspec-lite-schema`**: installs or replaces the plan-lite schema. It moves an old copy to a `schemas-backup/` folder. The other skills check the schema version and run it when necessary.
