@@ -5008,3 +5008,22 @@ This revises D323.
 4. The schema `version` stays 9, because 9 is not released yet.
 
 **Rationale**: the user asked for this change. The user often reviews the code after apply, and does not want to review or edit `tasks-preview.md`. The preview is only a guide for apply, and `plan.md` stays the source for archive and upgrade. Archive does not use the preview for promotion. Upgrade uses the preview only as an optional seed for `tasks.md`, so upgrade still works with no preview. Apply deletes the preview only when the change is done, because a run that stops still needs the guide.
+
+---
+
+## D354: Fixes of Review Round 1 of D352 and D353
+
+**Decision**:
+
+1. `install.mjs` prints the line `target: <path>` first. For the user copy, the schema skill reads `<targetDir>` from this line. The schema skill does not use `openspec schema which`, and does not compare the versions of the user copy itself: `install.mjs` compares them.
+2. If the old schema did not move, `install.mjs` prints `install: the old schema is still in <path>`. The failure branch of the schema skill tests this line, in place of "the target existed before".
+3. The schema check: the no-schema branch applies only to JSON output with an `error` field. If the output is not JSON, the failure rule applies, and the skill names the OpenSpec version 1.9.0 as the minimum.
+4. The schema check: the warning shows once in a run, also on the second pass of item 1. If `openspec-lite-schema` gave its user copy note in the run, the warning does not show. The user copy note of the schema skill names `<targetDir>` and the same risk as the warning.
+5. The schema check: "OpenSpec uses the repo copy" is true only if the repo copy has a `schema.yaml`. The check still uses the repo copy when the repo copy exists.
+6. The schema check: if `schema.yaml` is still missing after the copy, the skill stops and shows the output of item 1.
+7. The newer message: if `<schemaDir>` is the user copy, the stop also says that another openspec-lite can have installed the newer user schema, and that `openspec-lite-schema` can install the schema in the repo.
+8. The schema skill: a prompt from another openspec-lite skill does not ask for the repo copy. On no to the replace question, if the repo copy has no `schema.yaml`, the skill says that a delete of the folder makes the skills use the user schema.
+9. `apply.instruction` step 6: if apply deletes the preview, the reply leaves out the plan hash notes of item 1 and the stale note of step 3. Item 11 says "after items 1 to 10".
+10. Docs: scenario 8 expects the new newer message, and variant 8b tests a newer user copy. Variant 23b-preview lists the 23b results that change. README gives the Windows folder, and says that a committed preview shows as deleted. Archive says "`tasks-preview.md` if it exists". `install.test.mjs` tests the `~/.local/share` default, `status: current`, the exit code 2, and the "still in" line in user mode.
+
+**Rationale**: review round 1 of `origin/main..local` (D352, D353) had 3 reviewers and 22 remarks. After the merge of duplicates, 17 remarks are left: 17 are fixed and 0 are rejected. Items 1 and 2 fix three remarks with one change: a user folder with no `schema.yaml` is not a schema for `openspec schema which` (facts.md), but `install.mjs` sees the folder. The script is the only part that knows the target folder and its state. Item 7 records a risk of D352: each repo with no repo copy shares the user copy, so one openspec-lite version can replace the user copy for another version.

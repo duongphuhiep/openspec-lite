@@ -95,6 +95,7 @@ In 1.14.2, a schema name with `/`, `\`, `.`, `..`, a drive letter, or an absolut
 - It prints the line "Note: Schema commands are experimental and may change." on stderr, not on stdout.
 - A project copy shadows a user copy: `source` is `project`, and `shadows` lists the user copy.
 - A project folder `openspec/schemas/<name>/` with no `schema.yaml` does not shadow: `source` is `user`.
+- A user folder `<data>/schemas/<name>/` with no `schema.yaml` is not a schema: with no other copy, the command prints the `error` JSON. Tested on 1.14.2, 2026-11-30.
 - With only a user copy, `openspec new change --schema plan-lite` and `openspec status` work. `openspec instructions` gives no schema folder in its JSON.
 
 ---

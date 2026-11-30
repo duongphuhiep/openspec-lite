@@ -112,7 +112,7 @@ apm update
 - **`plan-lite` schema**: one artifact, `plan.md`. It has no design and no `tasks.md`. The opt-in `tasks-preview.md` is outside the schema.
 - **`openspec-lite-propose`**: creates a plan-lite change. It asks if you want a tasks preview.
 - **`openspec-lite-tasks-preview`**: generates or regenerates `tasks-preview.md`. It records the facts, decisions, and open questions that it finds in `plan.md`.
-- **`openspec-lite-apply`**: implements the change from `plan.md`. It uses `tasks-preview.md` as a guide. When the tests and the done check pass, it deletes `tasks-preview.md` and keeps `plan.md`, so that the code review does not show the preview.
+- **`openspec-lite-apply`**: implements the change from `plan.md`. It uses `tasks-preview.md` as a guide. When the tests and the done check pass, it deletes `tasks-preview.md` and keeps `plan.md`, so that you do not review the preview with the code. If you committed `tasks-preview.md`, the diff shows the file as deleted.
 - **`openspec-lite-upgrade`**: upgrades a plan-lite change to spec-driven, at any time, if your team convention requires stock OpenSpec.
 - **`openspec-lite-archive`**: archives the change. It promotes selected items to specs and ADRs.
 - **`openspec-lite-schema`**: installs or replaces the plan-lite schema. It moves an old copy to a `schemas-backup/` folder. The other skills check the schema version and run it when necessary.
@@ -120,7 +120,7 @@ apm update
 ### Where the schema lives
 
 - If the repo has `openspec/schemas/plan-lite/`, the skills use the repo copy. The whole team then uses one schema version. Commit the folder.
-- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/` (or `$XDG_DATA_HOME/openspec/...`). Each run shows a warning, because other users of the repo can have another version.
+- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/`. If `XDG_DATA_HOME` is set, the folder is `$XDG_DATA_HOME/openspec/schemas/plan-lite/`. On Windows, the folder is `%LOCALAPPDATA%\openspec\schemas\plan-lite\`. Each run shows a warning, because other users of the repo can have another version.
 - On the first run in a repo with no schema, `openspec-lite-schema` installs the user copy. It replaces an old user copy with no question.
 - To put the schema in the repo, ask `openspec-lite-schema` to install the schema in the repo.
 

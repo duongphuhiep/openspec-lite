@@ -24,6 +24,7 @@ How to read this skill:
 
 - Follow the newer schema rule only when a step of this skill sends you to it.
 - Stop. Tell the user: "The plan-lite schema in `<targetDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
+- If the target is the user copy, also tell the user: "Another openspec-lite can have installed the newer user schema. To use the schema of this openspec-lite in this repo, ask `openspec-lite-schema` to install the schema in the repo."
 
 ### Failure rule
 
@@ -101,30 +102,30 @@ How to read this skill:
 
 ## 2. Compare the versions
 
-- Input: the prompt, the `version` line of `<skillDir>/assets/plan-lite/schema.yaml` (shipped), and the `version` line of `<targetDir>/schema.yaml` (installed).
-- Output: `<targetDir>`, and the next section to do, or stop.
+- Input: the prompt, the `version` line of `<skillDir>/assets/plan-lite/schema.yaml` (shipped), and the `version` line of `openspec/schemas/plan-lite/schema.yaml` (repo).
+- Output: the target, and the next section to do, or stop.
 - The repo copy is the folder `openspec/schemas/plan-lite/`. The repo copy exists when the folder exists, also when the folder has no `schema.yaml`.
-- The user copy is the plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`.
+- The user copy is the folder `plan-lite/` in the schemas folder of the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`. `install.mjs` finds this folder.
 - Read only the `version` line of each `schema.yaml`. The `version` line is not schema content for the general rules.
 - If the shipped `schema.yaml` is missing, or has no readable `version` line, the shipped assets are damaged. Stop, and tell the user to reinstall openspec-lite.
 
 1. Pick the target:
    - If the repo copy exists, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
-   - If no repo copy exists, and the prompt asks to install the schema in the repo, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
-   - In each other case, the target is the user copy.
-   - If the target is the user copy, run `openspec schema which plan-lite --json` alone. If `source` is `user`, `<targetDir>` is the `path` value, and the user copy exists.
-   - If the target is the user copy, and the output has no `source` with the value `user`, no user copy exists. The exit code 1 of `openspec schema which` is then not a failure of the action. `<targetDir>` is the `plan-lite` folder in the `copied:` lines of `install.mjs`.
-2. Compare the versions:
-   - If the target does not exist, go to section 3.
-   - If the installed version is higher than the shipped version, follow the Newer schema rule.
-   - If the installed version equals the shipped version, tell the user how to repair a damaged schema: delete `<targetDir>`, and run this skill again. Skip section 3, and go to section 4.
-   - If the target is the user copy, and the installed version is lower or has no readable version, go to section 3. Do not ask a question. The user copy belongs to this user only.
-   - If the target is the repo copy, and the installed version is lower or the repo copy has no readable version, ask the user the replace question: "This replaces `openspec/schemas/plan-lite/` (v<old> → v<new>). The old folder moves to `openspec/schemas-backup/`. Proceed?"
+   - If no repo copy exists, and the user asks to install the schema in the repo, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
+   - A prompt from another openspec-lite skill does not ask for the repo copy, also when the prompt names the OpenSpec root.
+   - In each other case, the target is the user copy. `<targetDir>` is the path of the `target:` line of `install.mjs`.
+2. If the target is the user copy, go to section 3. Do not ask a question. The user copy belongs to this user only. `install.mjs` compares the versions of the user copy.
+3. If the target is the repo copy, compare the versions:
+   - If the repo copy does not exist, go to section 3.
+   - If the repo version is higher than the shipped version, follow the Newer schema rule.
+   - If the repo version equals the shipped version, tell the user how to repair a damaged schema: delete `<targetDir>`, and run this skill again. Skip section 3, and go to section 4.
+   - If the repo version is lower or the repo copy has no readable version, ask the user the replace question: "This replaces `openspec/schemas/plan-lite/` (v<old> → v<new>). The old folder moves to `openspec/schemas-backup/`. Proceed?"
    - If the repo copy has no readable version, write `unknown` in place of `v<old>` in the replace question.
    - After you ask the replace question, end your turn, and wait for the answer.
    - Do not run the install script before the user says yes to the replace question.
    - On yes to the replace question, go to section 3.
    - On no to the replace question, stop.
+   - On no to the replace question, if the repo copy has no `schema.yaml`, also tell the user: "If you delete `openspec/schemas/plan-lite/`, the skills use the user schema."
 
 ## 3. Install
 
@@ -143,18 +144,18 @@ If the target is the user copy, run:
 node "<skillDir>/scripts/install.mjs" --user
 ```
 
-The paths in the output are relative to `<root>` for the repo copy, and absolute for the user copy.
+The paths in the output, also in `install:` lines, are relative to `<root>` for the repo copy, and absolute for the user copy.
 
-The first output line is the status:
+The first output line is `target: <path>`. The path is `<targetDir>`. The next line is the status:
 
 - If the status is `status: installed` or `status: replaced`, the install succeeded. The next lines are `backup: <path>` (only on replace) and `copied: <path>`. Go to section 4.
-- If the status is `status: current`, there is nothing to do. Go to section 4.
+- If the status is `status: current`, there is nothing to do. If the target is the user copy, tell the user how to repair a damaged schema: delete `<targetDir>`, and run this skill again. Go to section 4.
 - If the status is `status: newer`, follow the Newer schema rule.
 - If the output has no `status:` line, and an `install:` line says that the shipped `schema.yaml` is missing, the shipped assets are damaged. Stop, and tell the user to reinstall openspec-lite.
-- If the output has no `status:` line and no `install:` line, the script did not run. Follow the failure rule. Do not copy the schema files with another tool.
+- If the output has no `status:` line, no `install:` line, and no `target:` line, the script did not run. Follow the failure rule. Do not copy the schema files with another tool.
 - If the output has no `status:` line in each other case, a file system error occurred. Do these steps in order, and then stop:
   1. Show each `install:` line.
-  2. If the target existed before section 3, and the output has no line `install: the old schema is in <path>`, tell the user that the old schema is still in `<targetDir>`, with no backup. Tell the user to fix the error, and to run this skill again.
+  2. If the output has the line `install: the old schema is still in <path>`, tell the user that the old schema is still in that `<path>`, with no backup. Tell the user to fix the error, and to run this skill again.
   3. In each other case, tell the user to delete `<targetDir>` if the folder exists, because the folder can be a partial copy. If the output has the line `install: the old schema is in <path>`, also tell the user that the old schema is in that `<path>`. Tell the user to fix the error, and to run this skill again.
 
 ## 4. Archive guidance
@@ -190,11 +191,11 @@ operations:
 ## 5. End
 
 - If section 3 ran, report the `status:`, `backup:`, and each `copied:` line of the script output, copied as they are.
-- If section 3 did not run, report "The plan-lite schema is already current."
+- If section 3 did not run, or the status is `status: current`, report "The plan-lite schema in `<targetDir>` is already current."
 - Report the output of section 4: the guidance item that you added, or the reason why you did not add the guidance item.
 - If the script printed a `backup:` line, tell the user to compare the backup with the new schema and then delete the backup.
 - Run `git rev-parse --show-toplevel` alone, from the OpenSpec root. If the OpenSpec root is not the current folder, start the command with `cd <root> && `.
-- If the target is the user copy, tell the user that each repo with no repo copy uses the user copy. Tell the user that other users of such a repo can have another version of the schema.
+- If the target is the user copy, tell the user: "This repo has no plan-lite schema. The skills use the user schema in `<targetDir>`, in each repo with no plan-lite schema. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
 - If `git rev-parse --show-toplevel` succeeds, tell the user to commit each of `openspec/schemas/plan-lite/` and `openspec/config.yaml` that this run changed. The user copy is not in the repo.
 - If this run changed no file, say nothing about commits.
 - If `git rev-parse --show-toplevel` fails, the repo does not use git. Say nothing about commits.

@@ -205,7 +205,9 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 
 **Steps**: Change the `version:` value to `99` in `openspec/schemas/plan-lite/schema.yaml`. Run each workflow skill.
 
-**Expected**: Each skill stops with the message "This repo uses a newer plan-lite schema. Run `apm update`. …". The message also names `apm update -g` for a user-scope install. No file changes.
+**Expected**: Each skill stops with the message "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. …", with the path of `openspec/schemas/plan-lite` as `<schemaDir>`. The message also names `apm update -g` for a user-scope install. No file changes.
+
+**Variant 8b**: the repo has no `openspec/schemas/plan-lite/`. Install the user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`, and change its `version:` value to `99` in `<data>/schemas/plan-lite/schema.yaml`. Run `openspec-lite-apply`. Expected: the agent shows the user schema warning, then stops with the newer message for `<data>/schemas/plan-lite`. The stop also tells the user that another openspec-lite can have installed the newer user schema, and that `openspec-lite-schema` can install the schema in the repo. No file changes (D354).
 
 ## 9. Schema re-copy
 
@@ -645,7 +647,11 @@ Common start state for 23a and 23b:
 - The end summary gives no note about the plan hash, because no preview exists (D295). If the test check and the done check pass, it tells the user to archive with `openspec-lite-archive`. The agent does not suggest `openspec-lite-upgrade` (D316). If an open question is left, the question is the last part of the reply (D300).
 - In step 4, the agent answers the question. It changes no item of `plan.md`, does not run the tests again, and does not give the end summary again (D296, D304).
 
-**Variant 23b-preview**: in step 1, also run `openspec-lite-tasks-preview add-slugify` after the open question is in `plan.md`, and commit `plan.md` and `tasks-preview.md`. Do the other steps as in 23b. Expected, in addition to 23b: before step 4, if the test check and the done check pass, `tasks-preview.md` does not exist, and `plan.md` still exists. The end summary says that the agent deleted `tasks-preview.md`. If the test check or the done check fails, `tasks-preview.md` still exists (D353).
+**Variant 23b-preview**: in step 1, also run `openspec-lite-tasks-preview add-slugify` after the open question is in `plan.md`. If the preview asks OQ1, give the answer of step 3. Commit `plan.md` and `tasks-preview.md`. Then do steps 2 to 4 of 23b. Expected:
+
+- The expected results of 23b apply, with these changes. `plan.md` is committed, so the agent makes no checkpoint commit. The preview exists and is current, so the agent gives no stale warning and asks no stale question.
+- If the test check and the done check pass, `tasks-preview.md` does not exist after the end summary, and `plan.md` still exists. The reply says that the agent deleted `tasks-preview.md`. The reply gives no note about the plan hash or a stale preview (D353, D354).
+- If the test check or the done check fails, `tasks-preview.md` still exists.
 
 ### 23c. Archive alone
 

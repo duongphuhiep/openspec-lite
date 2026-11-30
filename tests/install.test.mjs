@@ -94,7 +94,7 @@ test("an equal version prints status: current and copies nothing", () => {
   const repo = makeRepo(1);
   const r = install(makeSkill(1), repo);
   assert.equal(r.status, 0);
-  assert.equal(r.stdout.trim(), "status: current");
+  assert.equal(r.stdout.trim(), `target: ${join("openspec", "schemas", "plan-lite")}\nstatus: current`);
   assert.ok(existsSync(join(repo, "openspec", "schemas", "plan-lite", "stale.txt")));
 });
 
@@ -116,6 +116,19 @@ test("a quoted higher repo version still exits with code 2", () => {
   const r = install(makeSkill(2), repo);
   assert.equal(r.status, 2);
   assert.match(r.stdout, /^status: newer$/m);
+});
+
+test("a failed move of the old schema says that the old schema is still in place", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
+  const repo = makeRepo(1);
+  const schemas = join(repo, "openspec");
+  chmodSync(schemas, 0o500);
+  try {
+    const r = install(makeSkill(2), repo);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /^install: the old schema is still in openspec[\\/]schemas[\\/]plan-lite$/m);
+  } finally {
+    chmodSync(schemas, 0o755);
+  }
 });
 
 test("a file system error exits with code 1 and an install: message", () => {
@@ -141,7 +154,21 @@ test("--user installs and replaces in the OpenSpec user folder, with absolute pa
   assert.ok(second.stdout.includes(`backup: ${backup}\n`));
   assert.ok(existsSync(join(backup, "schema.yaml")));
   assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 2/);
-  assert.match(install(makeSkill(1), "--user", env).stdout, /^status: newer$/m);
+  assert.ok(first.stdout.startsWith(`target: ${target}\n`));
+  assert.match(install(makeSkill(2), "--user", env).stdout, /^status: current$/m);
+  const newer = install(makeSkill(1), "--user", env);
+  assert.equal(newer.status, 2);
+  assert.match(newer.stdout, /^status: newer$/m);
+  assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 2/);
+});
+
+test("--user with no XDG_DATA_HOME uses ~/.local/share/openspec", { skip: process.platform === "win32" }, () => {
+  const home = mkdtempSync(join(tmpRoot, "home-"));
+  const env = { ...process.env, HOME: home };
+  delete env.XDG_DATA_HOME;
+  const r = spawnSync(process.execPath, [join(makeSkill(1), "scripts", "install.mjs"), "--user"], { encoding: "utf8", env });
+  assert.equal(r.status, 0);
+  assert.ok(r.stdout.startsWith(`target: ${join(home, ".local", "share", "openspec", "schemas", "plan-lite")}\n`));
 });
 
 test("when the copy fails after the move, stderr names the backup folder", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {

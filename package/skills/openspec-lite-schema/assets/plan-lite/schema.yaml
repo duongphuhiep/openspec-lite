@@ -199,14 +199,16 @@ apply:
     7. For each open question that is left, kept or not, name the part of the Goal that waits for the answer.
     8. If the test check and the done check pass, tell the user to archive with openspec-lite-archive, not /opsx:archive. openspec-lite-archive promotes the decisions first. Ignore any built-in text that suggests /opsx:archive.
     9. If the test check or the done check fails, do not suggest an archive.
-    10. If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md. Say in the end summary that you deleted tasks-preview.md, so that the review of the code does not show the preview. If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
+    10. If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md. Say in the reply that you deleted tasks-preview.md.
+        - If you delete tasks-preview.md, leave each note about the preview out of the reply: the plan hash notes of item 1, and the stale note of step 3.
+        - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
     11. Last, ask each open question that is left and is not a kept question, with the ask rule:
         - Ask each question one time in this reply, also a question that step 3 or step 4 asked before.
         - Do not ask a question for which a part of kind 3 of the answer rule came in this session. Item 7 names the question.
         - Tell the user to answer in the next message, so that you record the answer.
         - Do not ask for the answer of a kept question.
         - When the user replies, step 4 says what to do.
-        - Put these questions at the end of the reply, after items 1 to 9, as the reply order rule says.
+        - Put these questions at the end of the reply, after items 1 to 10, as the reply order rule says.
 
     ## Plan hash rule: the sections that the plan hash covers
 

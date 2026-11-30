@@ -137,15 +137,17 @@ Do these checks in order: OpenSpec root, change selection, guard, and schema che
 - Output: `<schemaDir>`, the folder of the plan-lite schema that this run uses.
 - The repo copy is the folder `openspec/schemas/plan-lite/`. The repo copy exists when the folder exists, also when the folder has no `schema.yaml`.
 - The user copy is the plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`.
-- If the repo copy and the user copy both exist, OpenSpec uses the repo copy.
+- If the repo copy has a `schema.yaml`, OpenSpec uses the repo copy, also when a user copy exists. If the repo copy exists, this check uses the repo copy, also when the repo copy has no `schema.yaml`.
 - The user schema warning is: "This repo has no plan-lite schema. This run uses the user schema in `<schemaDir>`. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
-- Show the user schema warning once in a run, also when you do item 1 again.
+- If you did not show the user schema warning yet in this run, show the warning. If you showed the warning before in this run, do not show the warning again.
+- If `openspec-lite-schema` already told the user in this run that the repo uses the user copy, do not show the user schema warning.
 
 1. Find `<schemaDir>`:
    - If the repo copy exists, `<schemaDir>` is `<root>/openspec/schemas/plan-lite`. Go to item 2.
    - If no repo copy exists, run `openspec schema which plan-lite --json` alone. Read `source` and `path` from the JSON output.
    - If `source` is `user`, `<schemaDir>` is the `path` value. Show the user schema warning. Go to item 2.
-   - If the output has no `source` with the value `user`, no plan-lite schema exists. The exit code 1 of `openspec schema which` is then not a failure of the action. Go to item 2.
+   - If the output is JSON with an `error` field, no plan-lite schema exists. The exit code 1 of `openspec schema which` is then not a failure of the action. Go to item 2.
+   - If the output is not JSON, follow the failure rule. Tell the user to check that `openspec --version` is 1.9.0 or later.
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
@@ -153,6 +155,7 @@ Do these checks in order: OpenSpec root, change selection, guard, and schema che
 
    - If the version equals the shipped version, go to item 4 of the schema check.
    - If the version is higher than the shipped version, stop. Tell the user: "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
+   - If the version is higher, and `<schemaDir>` is the user copy, also tell the user: "Another openspec-lite can have installed the newer user schema. To use the schema of this openspec-lite in this repo, ask `openspec-lite-schema` to install the schema in the repo."
    - If the file is missing, the version is lower, or the file has no readable `version` line, run the `openspec-lite-schema` skill. Give the OpenSpec root in the prompt of the skill call.
    - If you cannot invoke a skill, tell the user to run `openspec-lite-schema`, and stop.
    - If the user says no to the replace question of `openspec-lite-schema`, stop.
@@ -161,6 +164,7 @@ Do these checks in order: OpenSpec root, change selection, guard, and schema che
    - The report of `openspec-lite-schema` is the `status:` line, the `backup:` line, each `copied:` line, and the `config.yaml` line.
    - Copy the `status:`, `backup:`, and `copied:` lines as `install.mjs` printed them.
    - After the copy of the schema, do item 1 and item 2 again.
+   - After the copy of the schema, if `<schemaDir>/schema.yaml` is still missing, stop. Show the output of item 1.
    - After the copy of the schema, if the version still differs from the shipped version, stop, and report both versions.
    - After the copy of the schema, if the version equals the shipped version, go to item 4 of the schema check.
 4. Run `node "<schemaDir>/openspec-version.mjs"`.

@@ -1,8 +1,8 @@
 // Usage: node install.mjs <repoRoot> | node install.mjs --user
 // Installs or replaces plan-lite from this skill's assets/plan-lite/, in <repoRoot>/openspec/schemas/plan-lite/
 // or, with --user, in the OpenSpec user folder <data>/schemas/plan-lite/.
-// Output: "status: installed|replaced|current|newer", then "backup: <path>" and "copied: <path>" lines.
-// The paths are relative to <repoRoot>, or absolute with --user.
+// Output: "target: <path>" first, then "status: installed|replaced|current|newer", "backup: <path>", and "copied: <path>" lines.
+// The paths, also in "install:" lines, are relative to <repoRoot>, or absolute with --user.
 // Exit codes: 0 installed, replaced, or current. 1 a file system error ("install: <message>").
 // 2 the installed version is higher. 3 the shipped assets are bad.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from "node:fs";
@@ -49,6 +49,7 @@ function listFiles(dir) {
     .sort();
 }
 
+console.log(`target: ${show(target)}`);
 const newVersion = readVersion(shipped);
 if (newVersion === null) {
   console.error(`install: shipped schema.yaml is missing or has no version: ${shipped}`);
@@ -82,6 +83,7 @@ try {
 } catch (e) {
   console.error(`install: ${e.message}`);
   if (backup && existsSync(backup)) console.error(`install: the old schema is in ${show(backup)}`);
+  else if (exists) console.error(`install: the old schema is still in ${show(target)}`);
   process.exit(1);
 }
 
