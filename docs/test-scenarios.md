@@ -24,7 +24,7 @@ Isolation rules (D199):
 
 - Each scenario run starts in a new temp folder, from the setup above or from a fixture. Do not start from the output of another scenario, and do not copy or clone the folder of an earlier run.
 - Each scenario run starts a new agent session. Use `--resume` only for the answers inside one scenario.
-- A setup commit message is neutral, for example "setup". The agent sees the recent commit messages (`docs/facts.md`).
+- A setup commit message is neutral, for example "setup". The agent sees the recent commit messages (`docs/facts/claude-cli.md`).
 - A run never writes to `tests/fixtures/`.
 - If archive asks "Archive anyway?" and the scenario gives no answer for it, answer yes. To change a fixture, edit it in a commit, and run `node --test`.
 
@@ -145,7 +145,7 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 
 ### 4d. Preview and apply record a non-obvious fact
 
-This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14.2 prints "No items found to validate." and exits with code 0 for `openspec validate --specs` with no spec (`docs/facts.md`). The code of the repo cannot show it.
+This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14.2 prints "No items found to validate." and exits with code 0 for `openspec validate --specs` with no spec (`docs/facts/openspec.md`). The code of the repo cannot show it.
 
 **Steps**:
 
@@ -233,7 +233,7 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 - `openspec/schemas/plan-lite/` has no `local-note.txt`.
 - The agent reports the backup path and the copied files.
 - `openspec/config.yaml` has one `operations:` key. Its `archive.guidance` list has "keep me" and the openspec-lite item.
-- `openspec instructions plan --change <name> --json`, for the change that propose made, prints no "could not parse" warning. `openspec list` never prints it (`docs/facts.md`).
+- `openspec instructions plan --change <name> --json`, for the change that propose made, prints no "could not parse" warning. `openspec list` never prints it (`docs/facts/openspec.md`).
 
 ## 11. OpenSpec root in a subfolder
 
@@ -408,7 +408,7 @@ Record each mismatch with the answer key. A tagged `spec` or `ADR` item that is 
 
 ## 16. Stock `/opsx:archive` on a plan-lite change
 
-This scenario checks the risk of a lost promotion. Stock `/opsx:archive` does not promote `plan.md`. openspec-lite adds a hint to `openspec/config.yaml` (D95), but the hint is best effort. Without the hint, and with the `openspec archive` CLI, the gap is known (`docs/facts.md`), so no scenario runs these cases (D190).
+This scenario checks the risk of a lost promotion. Stock `/opsx:archive` does not promote `plan.md`. openspec-lite adds a hint to `openspec/config.yaml` (D95), but the hint is best effort. Without the hint, and with the `openspec archive` CLI, the gap is known (`docs/facts/openspec.md`), so no scenario runs these cases (D190).
 
 ### 16a. With the archive guidance in `config.yaml`
 

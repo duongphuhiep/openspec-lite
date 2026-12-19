@@ -5027,3 +5027,16 @@ This revises D323.
 10. Docs: scenario 8 expects the new newer message, and variant 8b tests a newer user copy. Variant 23b-preview lists the 23b results that change. README gives the Windows folder, and says that a committed preview shows as deleted. Archive says "`tasks-preview.md` if it exists". `install.test.mjs` tests the `~/.local/share` default, `status: current`, the exit code 2, and the "still in" line in user mode.
 
 **Rationale**: review round 1 of `origin/main..local` (D352, D353) had 3 reviewers and 22 remarks. After the merge of duplicates, 17 remarks are left: 17 are fixed and 0 are rejected. Items 1 and 2 fix three remarks with one change: a user folder with no `schema.yaml` is not a schema for `openspec schema which` (facts.md), but `install.mjs` sees the folder. The script is the only part that knows the target folder and its state. Item 7 records a risk of D352: each repo with no repo copy shares the user copy, so one openspec-lite version can replace the user copy for another version.
+
+---
+
+## D355: Split facts.md Into One File for Each Tool
+
+**Decision**:
+
+1. `docs/facts.md` is replaced by the folder `docs/facts/`, with one file for each tool: `openspec.md`, `apm.md`, `claude-cli.md`, `agent-skills.md`, `git.md`, `node.md`, and `other.md`. `docs/facts/README.md` lists the files and the rules.
+2. The folder holds only facts about external tools, written so that other projects can use them. The facts do not name openspec-lite decisions or skills.
+3. The scenario-run sections of the old file are not copied. Only their facts about external tools moved to the new files. The results of the openspec-lite skills stay in git history and in the `defects.md` of each run.
+4. A reference to `docs/facts.md` in an older decision means the matching file in `docs/facts/`. The older decisions are not edited.
+
+**Rationale**: the user asked for this change. `facts.md` had 1214 lines, and about half were scenario-run results of the skills, not facts about tools. One file for each tool is easier to search, and another project can copy a file as it is.

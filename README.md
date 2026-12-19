@@ -224,5 +224,5 @@ MIT. See [`package/LICENSE`](package/LICENSE).
 
 - [`docs/design.md`](docs/design.md): current rules for skills, schema, and delivery
 - [`GLOSSARY.md`](GLOSSARY.md): glossary of project terms
-- [`docs/facts.md`](docs/facts.md): verified facts about OpenSpec internals
+- [`docs/facts/`](docs/facts/README.md): verified facts about OpenSpec, APM, Claude Code, and other external tools
 - [`docs/decisions.md`](docs/decisions.md): design decisions with rationale
