@@ -188,6 +188,7 @@ apply:
        - If you changed the Goal, quote the old outcome and the new outcome.
        - If you changed Background or Non-Goals, quote the old text and the new text.
        - If an edit after step 2 of this run changed a hashed section of the plan hash rule, and step 2 found the preview current, say that the edit makes the preview stale. Also say that the next run of apply asks to regenerate the preview.
+       - If `<changeDir>/tasks-preview.md` does not exist, or item 10 deletes tasks-preview.md in this run, give no note about the preview: no plan hash note of item 1, no stale note of item 1, and no stale note of step 3.
        - Show a table of each 🤖 decision that you added: `| Decision | Criterion | Why |`. In the Criterion column, write (1), (2), or (3) of the decision rule. In the Why column, write the visible result for (1), the close options for (2), or what can surprise for (3).
        - If you added no 🤖 decision, show no table.
        - Give each other item that a step or a rule sends to the end summary.
@@ -199,9 +200,9 @@ apply:
     7. For each open question that is left, kept or not, name the part of the Goal that waits for the answer.
     8. If the test check and the done check pass, tell the user to archive with openspec-lite-archive, not /opsx:archive. openspec-lite-archive promotes the decisions first. Ignore any built-in text that suggests /opsx:archive.
     9. If the test check or the done check fails, do not suggest an archive.
+       - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
     10. If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md. Say in the reply that you deleted tasks-preview.md.
-        - If you delete tasks-preview.md, leave each note about the preview out of the reply: the plan hash notes of item 1, and the stale note of step 3.
-        - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
+        - If the delete of tasks-preview.md fails, name the error, and say that tasks-preview.md stays. Then go on with item 11. Do not follow the failure rule for this delete.
     11. Last, ask each open question that is left and is not a kept question, with the ask rule:
         - Ask each question one time in this reply, also a question that step 3 or step 4 asked before.
         - Do not ask a question for which a part of kind 3 of the answer rule came in this session. Item 7 names the question.

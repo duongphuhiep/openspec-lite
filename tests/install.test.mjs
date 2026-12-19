@@ -118,17 +118,40 @@ test("a quoted higher repo version still exits with code 2", () => {
   assert.match(r.stdout, /^status: newer$/m);
 });
 
-test("a failed move of the old schema says that the old schema is still in place", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
+test("a failed create of schemas-backup/ says that the old schema is still in place", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
   const repo = makeRepo(1);
-  const schemas = join(repo, "openspec");
-  chmodSync(schemas, 0o500);
+  const openspecDir = join(repo, "openspec");
+  chmodSync(openspecDir, 0o500);
   try {
     const r = install(makeSkill(2), repo);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /^install: the old schema is still in openspec[\\/]schemas[\\/]plan-lite$/m);
   } finally {
-    chmodSync(schemas, 0o755);
+    chmodSync(openspecDir, 0o755);
   }
+});
+
+test("--user: a failed backup says that the old user schema is still in place, with an absolute path", () => {
+  const data = mkdtempSync(join(tmpRoot, "data-"));
+  const target = join(data, "openspec", "schemas", "plan-lite");
+  mkdirSync(target, { recursive: true });
+  writeFileSync(join(target, "schema.yaml"), "name: plan-lite\nversion: 1\n");
+  writeFileSync(join(data, "openspec", "schemas-backup"), "I am a file");
+  const r = install(makeSkill(2), "--user", { XDG_DATA_HOME: data });
+  assert.equal(r.status, 1);
+  assert.ok(r.stderr.includes(`install: the old schema is still in ${target}\n`));
+  assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 1/);
+});
+
+test("--user: a user folder with no schema.yaml is replaced, with a vunknown backup", () => {
+  const data = mkdtempSync(join(tmpRoot, "data-"));
+  const target = join(data, "openspec", "schemas", "plan-lite");
+  mkdirSync(target, { recursive: true });
+  const r = install(makeSkill(2), "--user", { XDG_DATA_HOME: data, OPENSPEC_LITE_TIMESTAMP: "20261015-074500" });
+  assert.equal(r.status, 0);
+  assert.match(r.stdout, /^status: replaced$/m);
+  assert.ok(existsSync(join(data, "openspec", "schemas-backup", "plan-lite-vunknown-20261015-074500")));
+  assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 2/);
 });
 
 test("a file system error exits with code 1 and an install: message", () => {

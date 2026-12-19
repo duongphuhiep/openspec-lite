@@ -125,7 +125,7 @@ How to read this skill:
    - Do not run the install script before the user says yes to the replace question.
    - On yes to the replace question, go to section 3.
    - On no to the replace question, stop.
-   - On no to the replace question, if the repo copy has no `schema.yaml`, also tell the user: "If you delete `openspec/schemas/plan-lite/`, the skills use the user schema."
+   - On no to the replace question, if the repo copy has no `schema.yaml`, also tell the user: "If you delete `openspec/schemas/plan-lite/`, the skills install and use the user schema in the OpenSpec user folder."
 
 ## 3. Install
 
@@ -195,7 +195,8 @@ operations:
 - Report the output of section 4: the guidance item that you added, or the reason why you did not add the guidance item.
 - If the script printed a `backup:` line, tell the user to compare the backup with the new schema and then delete the backup.
 - Run `git rev-parse --show-toplevel` alone, from the OpenSpec root. If the OpenSpec root is not the current folder, start the command with `cd <root> && `.
-- If the target is the user copy, tell the user: "This repo has no plan-lite schema. The skills use the user schema in `<targetDir>`, in each repo with no plan-lite schema. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
+- If another openspec-lite skill called this skill, do not give the user copy note. The calling skill gives the user schema warning.
+- If the user called this skill, and the target is the user copy, give the user copy note: "This repo has no plan-lite schema. The skills use the user schema in `<targetDir>`, in each repo with no plan-lite schema. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
 - If `git rev-parse --show-toplevel` succeeds, tell the user to commit each of `openspec/schemas/plan-lite/` and `openspec/config.yaml` that this run changed. The user copy is not in the repo.
 - If this run changed no file, say nothing about commits.
 - If `git rev-parse --show-toplevel` fails, the repo does not use git. Say nothing about commits.

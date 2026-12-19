@@ -5040,3 +5040,19 @@ This revises D323.
 4. A reference to `docs/facts.md` in an older decision means the matching file in `docs/facts/`. The older decisions are not edited.
 
 **Rationale**: the user asked for this change. `facts.md` had 1214 lines, and about half were scenario-run results of the skills, not facts about tools. One file for each tool is easier to search, and another project can copy a file as it is.
+
+---
+
+## D356: Fixes of Review Round 2 of D352 and D353
+
+**Decision**:
+
+1. The schema check of the five workflow skills shows the user schema warning only in the equal-version branch for the user copy. A called `openspec-lite-schema` gives no user copy note. Only a direct call of `openspec-lite-schema` gives the note.
+2. If the user copy is at the shipped version and `openspec/config.yaml` has no archive guidance item, the schema check runs `openspec-lite-schema` once, so that the repo gets the guidance. If the item is still missing after that run, the check shows the warning and continues.
+3. Item 1 of the schema check uses the absolute path of the repo copy in the OpenSpec root, ignores each `Note:` line of `openspec schema which`, and follows the failure rule in each case that it does not name.
+4. If `openspec-lite-schema` stops for a reason other than "no", the caller copies each `install:` line and the advice, and stops. If `node` cannot find `openspec-version.mjs`, the caller says that the schema is damaged, and tells the user to delete `<schemaDir>` and to run `openspec-lite-schema`.
+5. `openspec-lite-schema` needs an OpenSpec root also for the user copy, because the archive guidance step writes `openspec/config.yaml`.
+6. `apply.instruction` step 6: item 1 gives no note about the preview if `tasks-preview.md` does not exist, or if item 10 deletes it. Item 10 has its own failure branch: a failed delete is named, the preview stays, and apply goes on. The "keep the preview" rule moves under item 9.
+7. Docs and tests: scenarios 1, 4, 8, and 9 and the headless procedure (`XDG_DATA_HOME`) are corrected. `design.md` and README say "`tasks-preview.md` if it exists" for the archive. README says that stock `/opsx:apply` shows no warning. `install.test.mjs` tests the "still in" line and a folder with no `schema.yaml` in user mode.
+
+**Rationale**: review round 2 of `origin/main..local` (D352 to D354) had 3 reviewers and 22 remarks. After the merge of duplicates, 19 remarks are left: 19 are fixed and 0 are rejected. Item 2 fixes the most serious remark: before D352, each repo got the archive guidance at its first schema install. With a current user copy, a new repo never ran `openspec-lite-schema`, so stock `/opsx:archive` lost the promotion. Item 1 fixes five warning remarks with one rule: one place shows the warning, so the warning shows exactly once. Item 5 keeps the root because the guidance is per repo. A user-copy install outside a repo has no use, because each workflow skill installs the user copy when it needs it.

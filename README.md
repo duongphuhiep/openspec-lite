@@ -120,7 +120,7 @@ apm update
 ### Where the schema lives
 
 - If the repo has `openspec/schemas/plan-lite/`, the skills use the repo copy. The whole team then uses one schema version. Commit the folder.
-- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/`. If `XDG_DATA_HOME` is set, the folder is `$XDG_DATA_HOME/openspec/schemas/plan-lite/`. On Windows, the folder is `%LOCALAPPDATA%\openspec\schemas\plan-lite\`. Each run shows a warning, because other users of the repo can have another version.
+- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/`. If `XDG_DATA_HOME` is set, the folder is `$XDG_DATA_HOME/openspec/schemas/plan-lite/`. On Windows, the folder is `%LOCALAPPDATA%\openspec\schemas\plan-lite\`. Each run of an openspec-lite skill shows a warning, because other users of the repo can have another version. Stock `/opsx:apply` shows no warning.
 - On the first run in a repo with no schema, `openspec-lite-schema` installs the user copy. It replaces an old user copy with no question.
 - To put the schema in the repo, ask `openspec-lite-schema` to install the schema in the repo.
 
@@ -165,7 +165,7 @@ openspec-lite-propose
                         │
                         ├── requirements → specs/<capability>/spec.md
                         ├── decisions → openspec/adr/YYYY-MM-DD-<slug>.md
-                        └── plan.md, tasks-preview.md → local archive
+                        └── plan.md (+ tasks-preview.md if it exists) → local archive
 ```
 
 At archive time, the AI uses four filters to select what to promote:
