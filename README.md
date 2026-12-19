@@ -120,8 +120,8 @@ apm update
 ### Where the schema lives
 
 - If the repo has `openspec/schemas/plan-lite/`, the skills use the repo copy. The whole team then uses one schema version. Commit the folder.
-- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/`. If `XDG_DATA_HOME` is set, the folder is `$XDG_DATA_HOME/openspec/schemas/plan-lite/`. On Windows, the folder is `%LOCALAPPDATA%\openspec\schemas\plan-lite\`. Each openspec-lite workflow skill that uses the user copy shows a warning, because other users of the repo can have another version. A stop for a newer schema shows no warning. Stock `/opsx:apply` shows no warning.
-- On the first run in a repo with no schema, `openspec-lite-schema` installs the user copy. It replaces an old user copy with no question.
+- If the repo has no `openspec/schemas/plan-lite/`, the skills use the user copy in `~/.local/share/openspec/schemas/plan-lite/`. If `XDG_DATA_HOME` is set, the folder is `$XDG_DATA_HOME/openspec/schemas/plan-lite/`. On Windows, the folder is `%LOCALAPPDATA%\openspec\schemas\plan-lite\`. Each openspec-lite workflow skill that uses the user copy shows a warning. Other users of the repo can have another version. A user or a CI job with no plan-lite schema cannot run `openspec` commands on a plan-lite change of the repo. A stop for a newer schema shows no warning. Stock `/opsx:apply` shows no warning.
+- On the first run in a repo with no schema, if no user copy exists, `openspec-lite-schema` installs the user copy. It replaces an old user copy with no question.
 - To put the schema in the repo, ask `openspec-lite-schema` to install the schema in the repo.
 
 To implement, use `openspec-lite-apply`. Stock `/opsx:apply` also follows the plan-lite rules of `apply.instruction`, also with `tasks-preview.md` as a guide. `openspec-lite-apply` adds three things: it commits `plan.md` as a checkpoint before it starts, it ignores the checkbox text of the CLI, and it stops when `plan.md` is missing.

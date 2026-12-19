@@ -186,7 +186,7 @@ apply:
        - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
     4. Give the end summary:
        - If you deleted tasks-preview.md in item 3, say that you deleted tasks-preview.md, and that plan.md stays.
-       - If tasks-preview.md does not exist now, give no note about the preview.
+       - If you did not delete tasks-preview.md in this run, and tasks-preview.md does not exist now, give no note about the preview.
        - If you run step 6 again after a reply, list only the items that you added, changed, or removed after the reply.
        - If you run step 6 again after a reply, show the table only for the 🤖 decisions that you added after the reply. If you added no 🤖 decision after the reply, show no table.
        - List each fact, decision, and open question that you added, changed, or removed in plan.md, with its ID.
@@ -392,7 +392,10 @@ apply:
 
     - To know the exit code of a command, run `node "<schemaDir>/exit-code.mjs" <command> <args...>`.
     - Run the `exit-code.mjs` command alone, not in a chain.
-    - `exit-code.mjs` runs `<command>` in the current folder. If `<command>` must run in a folder that is not the OpenSpec root, start the call with `cd <folder> && `, and give the absolute path of `exit-code.mjs`. A command with the `cd <folder> && ` prefix is a single command.
+    - `exit-code.mjs` runs `<command>` in the current folder.
+    - Run the `exit-code.mjs` command from the OpenSpec root. If the OpenSpec root is not the current folder, start the call with `cd <root> && `.
+    - If `<command>` must run in a folder that is not the OpenSpec root, start the call with `cd <folder> && ` in place of `cd <root> && `.
+    - A command with a `cd <folder> && ` prefix is a single command.
     - Read the last line of the output: `exit: <code>`.
     - If the last line is `exit: not run (...)`, or has no `exit:`, the command did not run. Follow the failure rule.
     - Do not add `echo $?`.

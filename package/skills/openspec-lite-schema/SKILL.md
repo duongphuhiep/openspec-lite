@@ -119,7 +119,7 @@ How to read this skill:
 3. If the target is the repo copy, compare the versions:
    - If the repo copy does not exist, go to section 3.
    - If the repo version is higher than the shipped version, follow the Newer schema rule.
-   - If the repo version equals the shipped version, tell the user how to repair a damaged schema: delete `<targetDir>`, and run this skill again. Skip section 3, and go to section 4.
+   - If the repo version equals the shipped version, tell the user how to repair a damaged schema: delete `<targetDir>`, and ask this skill to install the schema in the repo. Skip section 3, and go to section 4.
    - If the repo version is lower or the repo copy has no readable version, ask the user the replace question: "This replaces `openspec/schemas/plan-lite/` (v<old> → v<new>). The old folder moves to `openspec/schemas-backup/`. Proceed?"
    - If the repo copy has no readable version, write `unknown` in place of `v<old>` in the replace question.
    - After you ask the replace question, end your turn, and wait for the answer.
@@ -157,7 +157,7 @@ The first output line is `target: <path>`. The path is `<targetDir>`. The next l
 - If the output has no `status:` line in each other case, a file system error occurred. Do these steps in order, and then stop:
   1. Show each `install:` line.
   2. If the output has the line `install: the old schema is still in <path>`, tell the user that the old schema is still in that `<path>`, with no backup. Tell the user to fix the error, and to run this skill again.
-  3. In each other case, tell the user to delete `<targetDir>` if the folder exists, because the folder can be a partial copy. If the output has the line `install: the old schema is in <path>`, also tell the user that the old schema is in that `<path>`. Tell the user to fix the error, and to run this skill again.
+  3. In each other case, tell the user to delete `<targetDir>` if the folder exists, because the folder can be a partial copy. If the output has the line `install: the old schema is in <path>`, also tell the user that the old schema is in that `<path>`. Tell the user to fix the error. If the target is the repo copy, tell the user to ask this skill to install the schema in the repo. If the target is the user copy, tell the user to run this skill again.
 
 ## 4. Archive guidance
 
