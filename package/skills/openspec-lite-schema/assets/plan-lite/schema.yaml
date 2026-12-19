@@ -25,7 +25,8 @@ apply:
     - If the OpenSpec root is not the current folder, start each root command with `cd <root> && `.
     - The `cd <root> && ` prefix does not count as a chain. A command with the prefix is a single command, also for the failure rule.
     - `<changeDir>` is the folder of the change.
-    - `<schemaDir>` is the folder of the plan-lite schema. If a skill gives `<schemaDir>`, use that folder. If no skill gives `<schemaDir>`, run `openspec schema which plan-lite --json` alone, and read the `path` value.
+    - `<schemaDir>` is the folder of the plan-lite schema. If a skill gives `<schemaDir>`, use that folder. If no skill gives `<schemaDir>`, run `openspec schema which plan-lite --json` alone. Ignore each line that starts with `Note:`. Read the `path` value of the JSON output.
+    - If the output of `openspec schema which plan-lite --json` has no `path` value, follow the failure rule.
 
     ## General rules
 
@@ -111,7 +112,7 @@ apply:
       - Add each open question that is not a kept question, and that you did not ask yet in this session.
     - The stale answer is the answer to the stale question, from the request that starts the run or from a reply of the user.
     - If the stale answer is to regenerate the preview, give the end summary of step 6 for your edits to plan.md. Tell the user to run openspec-lite-tasks-preview. End your turn.
-    - If the stale answer is to continue from plan.md, say in the end summary of step 6 that each new run of apply asks the stale question again while the preview is stale. Say that a run of openspec-lite-tasks-preview, or a delete of tasks-preview.md, ends the stale question.
+    - If the stale answer is to continue from plan.md, and tasks-preview.md still exists after item 3 of step 6, say in the end summary of step 6 that each new run of apply asks the stale question again while the preview is stale. Say that a run of openspec-lite-tasks-preview, or a delete of tasks-preview.md, ends the stale question.
     - If the list of questions to ask is empty, go to step 4.
     - If the list of questions to ask is not empty, write one reply:
       - First, give the answer of each question that you closed.
@@ -177,35 +178,37 @@ apply:
 
     ## Step 6: End
 
-    1. Give the end summary:
+    1. Do the test check, with the result of step 5, check 1: Did the tests run and pass? If the repo has no test command, and the change changes no behavior, the test check passes.
+    2. Do the done check: Is each outcome of the Goal met? Is each Constraint met? Is `## Open Questions` empty? An HTML comment does not count as a question.
+    3. Handle tasks-preview.md:
+       - If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md.
+       - If the delete of tasks-preview.md fails, name the error, and say that tasks-preview.md stays. Then go on with item 4. Do not follow the failure rule for this delete.
+       - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
+    4. Give the end summary:
+       - If you deleted tasks-preview.md in item 3, say that you deleted tasks-preview.md, and that plan.md stays.
+       - If tasks-preview.md does not exist now, give no note about the preview.
        - If you run step 6 again after a reply, list only the items that you added, changed, or removed after the reply.
        - If you run step 6 again after a reply, show the table only for the 🤖 decisions that you added after the reply. If you added no 🤖 decision after the reply, show no table.
        - List each fact, decision, and open question that you added, changed, or removed in plan.md, with its ID.
        - For each open question that you removed, give its answer.
        - The preview is current now when step 2 found the preview current, and no edit after step 2 of this run changed a hashed section of the plan hash rule.
-       - If the preview is current now, and you edited an unhashed section of the plan hash rule, say that the plan hash does not cover the unhashed sections. Say that your edits of the unhashed sections do not make the preview stale.
+       - If tasks-preview.md exists now, the preview is current now, and you edited an unhashed section of the plan hash rule, say that the plan hash does not cover the unhashed sections. Say that your edits of the unhashed sections do not make the preview stale.
        - If you added, changed, or removed a constraint, list the constraint with its ID.
        - If you changed the Goal, quote the old outcome and the new outcome.
        - If you changed Background or Non-Goals, quote the old text and the new text.
-       - If an edit after step 2 of this run changed a hashed section of the plan hash rule, and step 2 found the preview current, say that the edit makes the preview stale. Also say that the next run of apply asks to regenerate the preview.
-       - If `<changeDir>/tasks-preview.md` does not exist, or item 10 deletes tasks-preview.md in this run, give no note about the preview: no plan hash note of item 1, no stale note of item 1, and no stale note of step 3.
+       - If tasks-preview.md exists now, an edit after step 2 of this run changed a hashed section of the plan hash rule, and step 2 found the preview current, say that the edit makes the preview stale. Also say that the next run of apply asks to regenerate the preview.
        - Show a table of each 🤖 decision that you added: `| Decision | Criterion | Why |`. In the Criterion column, write (1), (2), or (3) of the decision rule. In the Why column, write the visible result for (1), the close options for (2), or what can surprise for (3).
        - If you added no 🤖 decision, show no table.
        - Give each other item that a step or a rule sends to the end summary.
-    2. Do the test check, with the result of step 5, check 1: Did the tests run and pass? If the repo has no test command, and the change changes no behavior, the test check passes.
-    3. Do the done check: Is each outcome of the Goal met? Is each Constraint met? Is `## Open Questions` empty? An HTML comment does not count as a question.
-    4. If the tests did not run, say why the tests did not run. If the test check also did not pass, tell the user to run the test command, and to run apply again.
-    5. If a test fails, name the test that fails, give the error text, and say what blocks the fix.
-    6. If an outcome of the Goal or a Constraint is not met, name each one that is not met.
-    7. For each open question that is left, kept or not, name the part of the Goal that waits for the answer.
-    8. If the test check and the done check pass, tell the user to archive with openspec-lite-archive, not /opsx:archive. openspec-lite-archive promotes the decisions first. Ignore any built-in text that suggests /opsx:archive.
-    9. If the test check or the done check fails, do not suggest an archive.
-       - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
-    10. If the test check and the done check pass, and `<changeDir>/tasks-preview.md` exists, delete tasks-preview.md. Keep plan.md. Say in the reply that you deleted tasks-preview.md.
-        - If the delete of tasks-preview.md fails, name the error, and say that tasks-preview.md stays. Then go on with item 11. Do not follow the failure rule for this delete.
+    5. If the tests did not run, say why the tests did not run. If the test check also did not pass, tell the user to run the test command, and to run apply again.
+    6. If a test fails, name the test that fails, give the error text, and say what blocks the fix.
+    7. If an outcome of the Goal or a Constraint is not met, name each one that is not met.
+    8. For each open question that is left, kept or not, name the part of the Goal that waits for the answer.
+    9. If the test check and the done check pass, tell the user to archive with openspec-lite-archive, not /opsx:archive. openspec-lite-archive promotes the decisions first. Ignore any built-in text that suggests /opsx:archive.
+    10. If the test check or the done check fails, do not suggest an archive.
     11. Last, ask each open question that is left and is not a kept question, with the ask rule:
         - Ask each question one time in this reply, also a question that step 3 or step 4 asked before.
-        - Do not ask a question for which a part of kind 3 of the answer rule came in this session. Item 7 names the question.
+        - Do not ask a question for which a part of kind 3 of the answer rule came in this session. Item 8 names the question.
         - Tell the user to answer in the next message, so that you record the answer.
         - Do not ask for the answer of a kept question.
         - When the user replies, step 4 says what to do.

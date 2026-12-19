@@ -110,7 +110,8 @@ How to read this skill:
 - If the shipped `schema.yaml` is missing, or has no readable `version` line, the shipped assets are damaged. Stop, and tell the user to reinstall openspec-lite.
 
 1. Pick the target:
-   - If the repo copy exists, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
+   - If the user asks to install or update the user copy, the target is the user copy, also when the repo copy exists. `<targetDir>` is the path of the `target:` line of `install.mjs`.
+   - If the repo copy exists, and the user does not ask for the user copy, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
    - If no repo copy exists, and the user asks to install the schema in the repo, the target is the repo copy. `<targetDir>` is `openspec/schemas/plan-lite/`.
    - A prompt from another openspec-lite skill does not ask for the repo copy, also when the prompt names the OpenSpec root.
    - In each other case, the target is the user copy. `<targetDir>` is the path of the `target:` line of `install.mjs`.
@@ -149,7 +150,7 @@ The paths in the output, also in `install:` lines, are relative to `<root>` for 
 The first output line is `target: <path>`. The path is `<targetDir>`. The next line is the status:
 
 - If the status is `status: installed` or `status: replaced`, the install succeeded. The next lines are `backup: <path>` (only on replace) and `copied: <path>`. Go to section 4.
-- If the status is `status: current`, there is nothing to do. If the target is the user copy, tell the user how to repair a damaged schema: delete `<targetDir>`, and run this skill again. Go to section 4.
+- If the status is `status: current`, there is nothing to do. If the user called this skill, and the target is the user copy, tell the user how to repair a damaged schema: delete `<targetDir>`, and run `openspec-lite-schema` again. Go to section 4.
 - If the status is `status: newer`, follow the Newer schema rule.
 - If the output has no `status:` line, and an `install:` line says that the shipped `schema.yaml` is missing, the shipped assets are damaged. Stop, and tell the user to reinstall openspec-lite.
 - If the output has no `status:` line, no `install:` line, and no `target:` line, the script did not run. Follow the failure rule. Do not copy the schema files with another tool.

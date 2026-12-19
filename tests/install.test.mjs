@@ -161,6 +161,7 @@ test("a file system error exits with code 1 and an install: message", () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^install: /m);
   assert.doesNotMatch(r.stderr, /at .*install\.mjs/, "no stack trace");
+  assert.doesNotMatch(r.stderr, /the old schema is (still )?in/, "a first install has no old schema");
 });
 
 test("--user installs and replaces in the OpenSpec user folder, with absolute paths", () => {
@@ -205,6 +206,24 @@ test("when the copy fails after the move, stderr names the backup folder", { ski
     assert.equal(r.status, 1);
     assert.match(r.stderr, /^install: /m);
     assert.match(r.stderr, /^install: the old schema is in openspec[\\/]schemas-backup[\\/]plan-lite-v1-20261015-074500$/m);
+  } finally {
+    chmodSync(blocked, 0o644);
+  }
+});
+
+test("--user: when the copy fails after the move, stderr names the absolute backup folder", { skip: process.platform === "win32" || process.getuid?.() === 0 }, () => {
+  const data = mkdtempSync(join(tmpRoot, "data-"));
+  const env = { XDG_DATA_HOME: data, OPENSPEC_LITE_TIMESTAMP: "20261015-074500" };
+  assert.equal(install(makeSkill(1), "--user", env).status, 0);
+  const skill = makeSkill(2);
+  const blocked = join(skill, "assets", "plan-lite", "unreadable.txt");
+  writeFileSync(blocked, "x");
+  chmodSync(blocked, 0o000);
+  try {
+    const r = install(skill, "--user", env);
+    assert.equal(r.status, 1);
+    const backup = join(data, "openspec", "schemas-backup", "plan-lite-v1-20261015-074500");
+    assert.ok(r.stderr.includes(`install: the old schema is in ${backup}\n`));
   } finally {
     chmodSync(blocked, 0o644);
   }

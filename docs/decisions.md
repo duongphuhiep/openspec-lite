@@ -4996,6 +4996,8 @@ This revises D323.
 
 **Rationale**: the user installs openspec-lite in the user scope, and asked to remove the need for a repo copy in each repo. The user accepts the risk that two users of one repo use two versions of the schema, and asked for a warning only. The fallback cannot be `assets/plan-lite/` of the installed skill, because the OpenSpec CLI does not read that folder, so `openspec new change --schema plan-lite` fails. The OpenSpec user folder is the second level of the schema resolution order of the CLI, so the CLI and the skills use the same folder. The user chose the user copy as the target of a first install, and no question before the replace of a user copy: the user copy belongs to one user only. This decision also corrects an earlier claim of this session: a skill already stops when the repo schema is newer than its shipped version, so no new version guard is necessary.
 
+**Status**: Item 2 is revised by D356 (item 1), then by D357: the warning shows only in the equal-version branches of the user copy.
+
 ---
 
 ## D353: Apply Deletes tasks-preview.md When the Change Is Done
@@ -5008,6 +5010,8 @@ This revises D323.
 4. The schema `version` stays 9, because 9 is not released yet.
 
 **Rationale**: the user asked for this change. The user often reviews the code after apply, and does not want to review or edit `tasks-preview.md`. The preview is only a guide for apply, and `plan.md` stays the source for archive and upgrade. Archive does not use the preview for promotion. Upgrade uses the preview only as an optional seed for `tasks.md`, so upgrade still works with no preview. Apply deletes the preview only when the change is done, because a run that stops still needs the guide.
+
+**Status**: Item 1 is revised by D356 (item 6), then by D357: the checks and the delete run before the end summary.
 
 ---
 
@@ -5027,6 +5031,8 @@ This revises D323.
 10. Docs: scenario 8 expects the new newer message, and variant 8b tests a newer user copy. Variant 23b-preview lists the 23b results that change. README gives the Windows folder, and says that a committed preview shows as deleted. Archive says "`tasks-preview.md` if it exists". `install.test.mjs` tests the `~/.local/share` default, `status: current`, the exit code 2, and the "still in" line in user mode.
 
 **Rationale**: review round 1 of `origin/main..local` (D352, D353) had 3 reviewers and 22 remarks. After the merge of duplicates, 17 remarks are left: 17 are fixed and 0 are rejected. Items 1 and 2 fix three remarks with one change: a user folder with no `schema.yaml` is not a schema for `openspec schema which` (facts.md), but `install.mjs` sees the folder. The script is the only part that knows the target folder and its state. Item 7 records a risk of D352: each repo with no repo copy shares the user copy, so one openspec-lite version can replace the user copy for another version.
+
+**Status**: Items 4 and 9 are revised by D356 (items 1 and 6), then by D357.
 
 ---
 
@@ -5056,3 +5062,21 @@ This revises D323.
 7. Docs and tests: scenarios 1, 4, 8, and 9 and the headless procedure (`XDG_DATA_HOME`) are corrected. `design.md` and README say "`tasks-preview.md` if it exists" for the archive. README says that stock `/opsx:apply` shows no warning. `install.test.mjs` tests the "still in" line and a folder with no `schema.yaml` in user mode.
 
 **Rationale**: review round 2 of `origin/main..local` (D352 to D354) had 3 reviewers and 22 remarks. After the merge of duplicates, 19 remarks are left: 19 are fixed and 0 are rejected. Item 2 fixes the most serious remark: before D352, each repo got the archive guidance at its first schema install. With a current user copy, a new repo never ran `openspec-lite-schema`, so stock `/opsx:archive` lost the promotion. Item 1 fixes five warning remarks with one rule: one place shows the warning, so the warning shows exactly once. Item 5 keeps the root because the guidance is per repo. A user-copy install outside a repo has no use, because each workflow skill installs the user copy when it needs it.
+
+**Status**: Items 2 and 6 are revised by D357 (items 1 and 5).
+
+---
+
+## D357: Fixes of Review Round 3 of D352 and D353
+
+**Decision**:
+
+1. The schema check calls `openspec-lite-schema` for the archive guidance only if `openspec/config.yaml` is missing or has no `operations.archive.guidance` key. If the key exists with no openspec-lite item, or the file is not valid YAML, the check shows the user schema warning, continues, and makes no call.
+2. Each equal-version branch for the user copy names both conditions: the version equals the shipped version, and `<schemaDir>` is the user copy. The rule says "the branches" that name the warning.
+3. If the reply of the turn already holds the user schema warning, for example from a calling openspec-lite skill, the called skill does not show it again.
+4. `openspec-lite-schema` gives the repair hint for `status: current` only when the user called the skill. If the user asks to install or update the user copy, the target is the user copy, also when the repo copy exists.
+5. `apply.instruction` step 6 runs the test check, the done check, and the preview delete before the end summary. The preview notes of the end summary and of step 3 apply only if `tasks-preview.md` exists at that point. So a failed delete keeps the notes.
+6. `apply.instruction` ignores the `Note:` line of `openspec schema which`, and follows the failure rule if the output has no `path` value.
+7. Docs and tests: scenario 8b expects no warning next to the newer stop, and has a start state. The headless procedure sets `XDG_DATA_HOME` before the setup. 23b-preview handles a preview that closes OQ1. design.md gives the user copy results of `install.mjs`. D352, D353, and D354 get `**Status**` lines. `install.test.mjs` tests the absolute backup line in user mode, and no old-schema line on a failed first install.
+
+**Rationale**: review round 3 of `aab1f47..HEAD` (D352 to D356) had 3 reviewers and 24 remarks. After the merge of duplicates, 15 remarks are left: 15 are fixed and 0 are rejected. The user chose item 1 over two other options: keep the D356 rule and record the trade-off, or ask the user in each run. With item 1, a team that deletes the item from the list keeps the delete, and a file that the skill cannot edit gives no repeated call in each run. Item 5 fixes an order defect: the end summary depended on the result of the delete, which came later in the list.

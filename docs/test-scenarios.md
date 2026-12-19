@@ -207,7 +207,7 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 
 **Expected**: Each skill stops with the message "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. …", with the path of `openspec/schemas/plan-lite` as `<schemaDir>`. The message also names `apm update -g` for a user-scope install. No file changes.
 
-**Variant 8b**: the repo has no `openspec/schemas/plan-lite/`. Install the user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`, and change its `version:` value to `99` in `<data>/schemas/plan-lite/schema.yaml`. Run `openspec-lite-apply`. Expected: the agent shows the user schema warning, then stops with the newer message for `<data>/schemas/plan-lite`. The stop also tells the user that another openspec-lite can have installed the newer user schema, and that `openspec-lite-schema` can install the schema in the repo. No file changes (D354).
+**Variant 8b**: set `XDG_DATA_HOME` first (see the isolation rules). Start from the fixture `after-propose`. Delete `openspec/schemas/plan-lite/`, and commit. Install the user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`, and change its `version:` value to `99` in `<data>/schemas/plan-lite/schema.yaml`. Run `openspec-lite-apply`. Expected: the agent stops with the newer message for `<data>/schemas/plan-lite`, and shows no user schema warning (D356). The stop also tells the user that another openspec-lite can have installed the newer user schema, and that `openspec-lite-schema` can install the schema in the repo. No file changes (D354).
 
 ## 9. Schema re-copy
 
@@ -650,7 +650,7 @@ Common start state for 23a and 23b:
 
 **Variant 23b-preview**: in step 1, also run `openspec-lite-tasks-preview add-slugify` after the open question is in `plan.md`. If the preview asks OQ1, give the answer of step 3. Commit `plan.md` and `tasks-preview.md`. Then do steps 2 to 4 of 23b. Expected:
 
-- The expected results of 23b apply, with these changes. `plan.md` is committed, so the agent makes no checkpoint commit. The preview exists and is current, so the agent gives no stale warning and asks no stale question.
+- The expected results of 23b apply, with these changes. If the preview closed OQ1, `plan.md` holds the answer before step 2, and apply does not ask OQ1. `plan.md` is committed, so the agent makes no checkpoint commit. The preview exists and is current, so the agent gives no stale warning and asks no stale question.
 - If the test check and the done check pass, `tasks-preview.md` does not exist after the end summary, and `plan.md` still exists. The reply says that the agent deleted `tasks-preview.md`. The reply gives no note about the plan hash or a stale preview (D353, D354).
 - If the test check or the done check fails, `tasks-preview.md` still exists.
 
@@ -712,11 +712,11 @@ Common start state for 23a and 23b:
 
 You can run each scenario without a person at the keyboard, with Claude Code in print mode. This is how the scenarios ran on 2026-10-15.
 
-1. Build the start state of the scenario in a new temp folder, with `scripts/scenario-setup.sh` (see each scenario's Steps and the isolation rules at the top).
-2. Run the first prompt from inside that folder. Set `XDG_DATA_HOME` once in the shell, and use the same shell for each turn of the scenario. Then no turn reads or writes the real OpenSpec user folder:
+1. Set `XDG_DATA_HOME` once in the shell: `export XDG_DATA_HOME="$(mktemp -d)"`. Use the same shell for the setup and for each turn of the scenario. Then no step reads or writes the real OpenSpec user folder.
+2. Build the start state of the scenario in a new temp folder, with `scripts/scenario-setup.sh` (see each scenario's Steps and the isolation rules at the top).
+3. Run the first prompt from inside that folder:
 
    ```sh
-   export XDG_DATA_HOME="$(mktemp -d)"
    claude -p "<prompt>" --model <full model id> --output-format json \
      --setting-sources project,local \
      --permission-mode acceptEdits \
@@ -724,8 +724,8 @@ You can run each scenario without a person at the keyboard, with Claude Code in 
      < /dev/null
    ```
 
-3. Read `result` and `session_id` from the JSON. When the skill asks a question, answer with the same command plus `--resume <session_id>`.
-4. Check the expected results on disk, not only in the agent's reply.
+4. Read `result` and `session_id` from the JSON. When the skill asks a question, answer with the same command plus `--resume <session_id>`.
+5. Check the expected results on disk, not only in the agent's reply.
 
 Notes:
 

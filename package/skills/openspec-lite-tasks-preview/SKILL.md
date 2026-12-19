@@ -97,8 +97,10 @@ Do these checks in order.
 - The user copy is the plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`.
 - If the repo copy has a `schema.yaml`, OpenSpec uses the repo copy, also when a user copy exists. If the repo copy exists, this check uses the repo copy, also when the repo copy has no `schema.yaml`.
 - The user schema warning is: "This repo has no plan-lite schema. This run uses the user schema in `<schemaDir>`. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
-- Show the user schema warning only in the branch of item 3 that names the warning.
-- The archive guidance item is the item of `operations.archive.guidance` in `openspec/config.yaml` that holds the text `run openspec-lite-archive first`.
+- Show the user schema warning only in the branches of item 3 that name the warning.
+- If your reply in this turn already holds the user schema warning, for example from the schema check of a calling openspec-lite skill, do not show the warning again.
+- The archive guidance key is the `operations.archive.guidance` key in `openspec/config.yaml`.
+- The archive guidance item is the item of the archive guidance key that holds the text `run openspec-lite-archive first`.
 
 1. Find `<schemaDir>`:
    - If the repo copy exists, `<schemaDir>` is the absolute path of `openspec/schemas/plan-lite` in the OpenSpec root. Go to item 2.
@@ -114,8 +116,10 @@ Do these checks in order.
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.
-   - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` does not have the archive guidance item, and you did not run `openspec-lite-schema` in this run, run the `openspec-lite-schema` skill for the archive guidance. Give the OpenSpec root in the prompt of the skill call.
-   - If you already ran `openspec-lite-schema` in this run, and the archive guidance item is still missing, show the user schema warning. Then go to item 4 of the schema check.
+   - If the version equals the shipped version, `<schemaDir>` is the user copy, `openspec/config.yaml` is missing or has no archive guidance key, and you did not run `openspec-lite-schema` in this run, run the `openspec-lite-schema` skill for the archive guidance. Give the OpenSpec root in the prompt of the skill call.
+   - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance key with no archive guidance item, show the user schema warning. Do not run `openspec-lite-schema`. Then go to item 4 of the schema check.
+   - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` is not valid YAML, show the user schema warning. Do not run `openspec-lite-schema`. Then go to item 4 of the schema check.
+   - If the version equals the shipped version, `<schemaDir>` is the user copy, you already ran `openspec-lite-schema` in this run, and the archive guidance item is still missing, show the user schema warning. Then go to item 4 of the schema check.
    - If the version is higher than the shipped version, stop. Tell the user: "The plan-lite schema in `<schemaDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
    - If the version is higher, and `<schemaDir>` is the user copy, also tell the user: "Another openspec-lite can have installed the newer user schema. To use the schema of this openspec-lite in this repo, ask `openspec-lite-schema` to install the schema in the repo."
    - If the file is missing, the version is lower, or the file has no readable `version` line, run the `openspec-lite-schema` skill. Give the OpenSpec root in the prompt of the skill call.
