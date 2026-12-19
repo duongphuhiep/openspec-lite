@@ -222,7 +222,8 @@ MIT. See [`package/LICENSE`](package/LICENSE).
 
 ## See also
 
-- [`docs/design.md`](docs/design.md): current rules for skills, schema, and delivery
+- [`docs/design.md`](docs/design.md): architecture, invariants, delivery, and a map of where each rule lives
 - [`GLOSSARY.md`](GLOSSARY.md): glossary of project terms
 - [`docs/facts/`](docs/facts/README.md): verified facts about OpenSpec, APM, Claude Code, and other external tools
-- [`docs/decisions.md`](docs/decisions.md): design decisions with rationale
+- [`docs/decisions.md`](docs/decisions.md): active design decisions with their reasons
+- [`docs/decisions-archive.md`](docs/decisions-archive.md): full history of the decisions up to D358
