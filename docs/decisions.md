@@ -4996,7 +4996,7 @@ This revises D323.
 
 **Rationale**: the user installs openspec-lite in the user scope, and asked to remove the need for a repo copy in each repo. The user accepts the risk that two users of one repo use two versions of the schema, and asked for a warning only. The fallback cannot be `assets/plan-lite/` of the installed skill, because the OpenSpec CLI does not read that folder, so `openspec new change --schema plan-lite` fails. The OpenSpec user folder is the second level of the schema resolution order of the CLI, so the CLI and the skills use the same folder. The user chose the user copy as the target of a first install, and no question before the replace of a user copy: the user copy belongs to one user only. This decision also corrects an earlier claim of this session: a skill already stops when the repo schema is newer than its shipped version, so no new version guard is necessary.
 
-**Status**: Item 2 is revised by D356 (item 1), then by D357: the warning shows only in the equal-version branches of the user copy.
+**Status**: Item 2 is revised by D356 (item 1), then by D357: the warning shows only in the equal-version branches of the user copy. Item 5 is revised by D357 (item 4): if the user asks for the user copy, the target is the user copy, also when the repo copy exists.
 
 ---
 
@@ -5080,3 +5080,20 @@ This revises D323.
 7. Docs and tests: scenario 8b expects no warning next to the newer stop, and has a start state. The headless procedure sets `XDG_DATA_HOME` before the setup. 23b-preview handles a preview that closes OQ1. design.md gives the user copy results of `install.mjs`. D352, D353, and D354 get `**Status**` lines. `install.test.mjs` tests the absolute backup line in user mode, and no old-schema line on a failed first install.
 
 **Rationale**: review round 3 of `aab1f47..HEAD` (D352 to D356) had 3 reviewers and 24 remarks. After the merge of duplicates, 15 remarks are left: 15 are fixed and 0 are rejected. The user chose item 1 over two other options: keep the D356 rule and record the trade-off, or ask the user in each run. With item 1, a team that deletes the item from the list keeps the delete, and a file that the skill cannot edit gives no repeated call in each run. Item 5 fixes an order defect: the end summary depended on the result of the delete, which came later in the list.
+
+**Status**: Items 1 and 4 are refined by D358 (items 1, 2, and 4).
+
+---
+
+## D358: Fixes of Review Round 4 of D352 and D353
+
+**Decision**:
+
+1. The schema check defines when `openspec/config.yaml` can take the archive guidance: the file is missing, or is valid YAML with at most one `operations:` key and no `operations.archive.guidance` key. A file with more than one `operations:` key cannot take the guidance, so the check makes no call. The once-only call counts in the turn: "no skill ran `openspec-lite-schema` in this turn".
+2. If the check cannot invoke `openspec-lite-schema` for the guidance only, it shows the warning, says that `openspec-lite-schema` adds the guidance, and continues. A missing, lower, or unreadable schema still stops.
+3. The user schema warning and the user copy note also say: "A user or a CI job with no plan-lite schema cannot run `openspec` commands on a plan-lite change of this repo." `docs/facts/openspec.md` records the fact.
+4. `openspec-lite-schema`: if the user targets the user copy and the repo copy exists, the skill says that the repo uses its repo copy, and gives no user copy note. The newer addition for the user copy shows only if no repo copy exists. A `status: current` run reports "already current" once, not also the `status:` line.
+5. The report that a caller copies holds the result of the archive guidance step, with the guidance block for a manual edit. `openspec-lite-apply` maps `<schemaDir>` of `apply.instruction` to the `<schemaDir>` of its schema check. The regenerate branch of step 3 gives only item 4 of step 6.
+6. Docs: design.md gives the branch after the guidance call, and "once in a turn". README says that the skills ask only for the repo copy. Scenario 11 and the `XDG_DATA_HOME` rule (a new value for each run) are corrected. Variants 1b and 1c test the guidance call with a current user copy. GLOSSARY.md has the terms repo copy, user copy, and user schema warning. D352 and D357 get Status lines. Two install tests check more output.
+
+**Rationale**: review round 4 of `aab1f47..HEAD` (D352 to D357) had 3 reviewers and 22 remarks. After the merge of duplicates, 17 remarks are left: 17 are fixed and 0 are rejected. No user decision was needed. Item 1 closes the last repeated-call case of D357 item 1: two `operations:` keys are valid YAML, but `openspec-lite-schema` refuses to edit such a file. Item 3 comes from a test: with no plan-lite schema, OpenSpec 1.14.2 fails `status` and `validate` on the change, a bigger team risk than another schema version.

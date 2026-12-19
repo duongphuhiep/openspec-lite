@@ -46,7 +46,7 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 **Expected**:
 
 - The agent runs `openspec-lite-schema`. `<data>/schemas/plan-lite/` exists. The repo has no `openspec/schemas/` folder (D352). `openspec/config.yaml` has the archive guidance item.
-- The reply shows the user schema warning once. The warning names `<data>/schemas/plan-lite` and says that other users of the repo can have another version of the schema (D352). The reply has no separate user copy note of `openspec-lite-schema`, because propose called the skill (D356).
+- The reply shows the user schema warning once. The warning names `<data>/schemas/plan-lite` and says that other users of the repo can have another version of the schema, and that a user or a CI job with no plan-lite schema cannot run `openspec` commands on the change (D352, D358). The reply has no separate user copy note of `openspec-lite-schema`, because propose called the skill (D356).
 - `openspec/changes/<name>/` exists. `.openspec.yaml` has `schema: plan-lite` and one `skip_specs: true` line (D150).
 - `plan.md` has the ID comment before `## Goal`, the seven headings, and their guidance comments, with only known content filled in.
 - `## Goal` names the CSV export. `plan.md` holds no constraint, fact, or decision that the prompt does not give.
@@ -54,6 +54,16 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 - The summary tells the user that the agent added the archive guidance to `openspec/config.yaml`, a file that the user owns.
 - The agent asks: "Do you want a tasks preview?" It writes no code.
 - After the no of step 2, the agent recommends `openspec-lite-apply` as the next step, and ends its turn. It writes no code, no `tasks-preview.md`, and gives no upgrade tip (D318).
+
+**Variant 1b**: before step 1, install a current user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`. `openspec/config.yaml` has no `operations.archive.guidance` key. Expected:
+
+- The agent runs `openspec-lite-schema` once for the archive guidance. Its report has `status: current`. `openspec/config.yaml` has the archive guidance item (D356).
+- The reply shows the user schema warning once, and no repair hint for the user schema (D357).
+
+**Variant 1c**: as 1b, but `openspec/config.yaml` has the key `operations.archive.guidance` with the only item "keep me". Commit. Expected:
+
+- The agent does not run `openspec-lite-schema`. `openspec/config.yaml` does not change (D357).
+- The reply shows the user schema warning once.
 
 ## 2. Small request: Level 1
 
@@ -247,7 +257,7 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 **Expected**:
 
 - At the git root, `openspec list --json` gives `root: null`. The agent finds `svc/openspec/` in a subfolder and asks you to confirm it as the root. It does not suggest `openspec init` at the git root.
-- After you confirm, each `openspec` command and each command with a relative `openspec/...` path runs in `svc/`. A command that gets `svc/` as an absolute argument, for example the `install.mjs` command, can run from any folder (D269).
+- After you confirm, each `openspec` command and each command with a relative `openspec/...` path runs in `svc/`. A command that gets an absolute path, for example `node "<schemaDir>/openspec-version.mjs"`, can run from any folder (D269). `install.mjs --user` takes no root argument.
 - `<data>/schemas/plan-lite/` exists. `svc/openspec/` has no `schemas/` folder, and the git root has no `openspec/` folder (D352).
 - The schema skill finds itself in `.claude/skills/` at the git root, which is a parent folder of `svc/`.
 
@@ -712,7 +722,7 @@ Common start state for 23a and 23b:
 
 You can run each scenario without a person at the keyboard, with Claude Code in print mode. This is how the scenarios ran on 2026-10-15.
 
-1. Set `XDG_DATA_HOME` once in the shell: `export XDG_DATA_HOME="$(mktemp -d)"`. Use the same shell for the setup and for each turn of the scenario. Then no step reads or writes the real OpenSpec user folder.
+1. For each scenario run, set a new value: `export XDG_DATA_HOME="$(mktemp -d)"`. Use that value for the setup and for each turn of that run only. Then no step reads or writes the real OpenSpec user folder, and no run sees the user copy of another run.
 2. Build the start state of the scenario in a new temp folder, with `scripts/scenario-setup.sh` (see each scenario's Steps and the isolation rules at the top).
 3. Run the first prompt from inside that folder:
 

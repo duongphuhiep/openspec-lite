@@ -89,5 +89,17 @@ The switch of an active change from plan-lite to spec-driven. You can upgrade a 
 _Avoid_: Graduation, promotion, migration
 
 **Schema update**:
-A change to the `version` of the plan-lite schema, and the copy of the new version into a repo.
+A change to the `version` of the plan-lite schema, and the copy of the new version into the repo copy or the user copy.
 _Avoid_: Schema upgrade, schema migration
+
+**Repo copy**:
+The plan-lite schema in the folder `openspec/schemas/plan-lite/` of a repo. The repo copy exists when the folder exists, also when the folder has no `schema.yaml`. The skills use the repo copy when it exists.
+_Avoid_: Local schema, project schema
+
+**User copy**:
+The plan-lite schema in the OpenSpec user folder, for example `~/.local/share/openspec/schemas/plan-lite/`. The skills use the user copy in each repo with no repo copy.
+_Avoid_: Global schema, home schema
+
+**User schema warning**:
+The message of the schema check that a run uses the user copy, with its risks for the team. It shows once in a turn, and never next to a stop for a newer schema.
+_Avoid_: Fallback warning, global warning

@@ -109,6 +109,9 @@ test("a higher repo version exits with code 2 and copies nothing", () => {
 test("missing shipped assets exit with code 3", () => {
   const r = install(makeSkill(), makeRepo());
   assert.equal(r.status, 3);
+  assert.match(r.stdout, /^target: /);
+  assert.match(r.stderr, /^install: shipped schema\.yaml/m);
+  assert.doesNotMatch(r.stdout, /^status:/m);
 });
 
 test("a quoted higher repo version still exits with code 2", () => {
@@ -179,7 +182,7 @@ test("--user installs and replaces in the OpenSpec user folder, with absolute pa
   assert.ok(existsSync(join(backup, "schema.yaml")));
   assert.match(readFileSync(join(target, "schema.yaml"), "utf8"), /version: 2/);
   assert.ok(first.stdout.startsWith(`target: ${target}\n`));
-  assert.match(install(makeSkill(2), "--user", env).stdout, /^status: current$/m);
+  assert.equal(install(makeSkill(2), "--user", env).stdout, `target: ${target}\nstatus: current\n`);
   const newer = install(makeSkill(1), "--user", env);
   assert.equal(newer.status, 2);
   assert.match(newer.stdout, /^status: newer$/m);

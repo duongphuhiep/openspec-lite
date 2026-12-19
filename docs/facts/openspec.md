@@ -145,6 +145,7 @@ The CLI looks for `<name>/schema.yaml` in this order:
 - A project folder `openspec/schemas/<name>/` with no `schema.yaml` does not shadow: `source` is `user`.
 - A user folder `<data>/schemas/<name>/` with no `schema.yaml` is not a schema. With no other copy, the command prints the `error` JSON.
 - With only a user copy, `openspec new change --schema <name>` and `openspec status` work. `openspec instructions` gives no schema folder in its JSON.
+- A change that uses a user copy breaks for a user with no copy of that schema. `openspec status --change <name>` fails with "Error: Unknown schema '<name>'. Available: spec-driven". `openspec validate <name>` reports that `.openspec.yaml` is not valid change metadata. So a teammate or a CI job needs the same schema. Tested on 1.14.2 with a second empty `XDG_DATA_HOME`, 2026-12-19.
 
 ---
 

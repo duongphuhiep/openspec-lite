@@ -111,7 +111,7 @@ apply:
       - If the preview is stale, add the stale question: "Regenerate the preview with openspec-lite-tasks-preview, or continue from plan.md?"
       - Add each open question that is not a kept question, and that you did not ask yet in this session.
     - The stale answer is the answer to the stale question, from the request that starts the run or from a reply of the user.
-    - If the stale answer is to regenerate the preview, give the end summary of step 6 for your edits to plan.md. Tell the user to run openspec-lite-tasks-preview. End your turn.
+    - If the stale answer is to regenerate the preview, give the end summary of item 4 of step 6 for your edits to plan.md. Do not do items 1 to 3 of step 6. Tell the user to run openspec-lite-tasks-preview. End your turn.
     - If the stale answer is to continue from plan.md, and tasks-preview.md still exists after item 3 of step 6, say in the end summary of step 6 that each new run of apply asks the stale question again while the preview is stale. Say that a run of openspec-lite-tasks-preview, or a delete of tasks-preview.md, ends the stale question.
     - If the list of questions to ask is empty, go to step 4.
     - If the list of questions to ask is not empty, write one reply:

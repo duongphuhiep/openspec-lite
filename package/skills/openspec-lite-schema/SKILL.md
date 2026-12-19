@@ -24,7 +24,7 @@ How to read this skill:
 
 - Follow the newer schema rule only when a step of this skill sends you to it.
 - Stop. Tell the user: "The plan-lite schema in `<targetDir>` is newer than this openspec-lite. Run `apm update`. If the schema is still newer, edit the openspec-lite ref in `apm.yml` to the next major version, then run `apm install`. If you installed openspec-lite with `apm install -g`, use `apm update -g` and edit `~/.apm/apm.yml`."
-- If the target is the user copy, also tell the user: "Another openspec-lite can have installed the newer user schema. To use the schema of this openspec-lite in this repo, ask `openspec-lite-schema` to install the schema in the repo."
+- If the target is the user copy, and no repo copy exists, also tell the user: "Another openspec-lite can have installed the newer user schema. To use the schema of this openspec-lite in this repo, ask `openspec-lite-schema` to install the schema in the repo."
 
 ### Failure rule
 
@@ -191,13 +191,14 @@ operations:
 
 ## 5. End
 
-- If section 3 ran, report the `status:`, `backup:`, and each `copied:` line of the script output, copied as they are.
+- If section 3 ran, and the status is not `status: current`, report the `status:`, `backup:`, and each `copied:` line of the script output, copied as they are.
 - If section 3 did not run, or the status is `status: current`, report "The plan-lite schema in `<targetDir>` is already current."
 - Report the output of section 4: the guidance item that you added, or the reason why you did not add the guidance item.
 - If the script printed a `backup:` line, tell the user to compare the backup with the new schema and then delete the backup.
 - Run `git rev-parse --show-toplevel` alone, from the OpenSpec root. If the OpenSpec root is not the current folder, start the command with `cd <root> && `.
 - If another openspec-lite skill called this skill, do not give the user copy note. The calling skill gives the user schema warning.
-- If the user called this skill, and the target is the user copy, give the user copy note: "This repo has no plan-lite schema. The skills use the user schema in `<targetDir>`, in each repo with no plan-lite schema. Other users of this repo can have another version of the schema. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
+- If the user called this skill, the target is the user copy, and the repo copy exists, tell the user: "This repo uses its repo copy `openspec/schemas/plan-lite/`. The user copy is for each repo with no plan-lite schema."
+- If the user called this skill, the target is the user copy, and no repo copy exists, give the user copy note: "This repo has no plan-lite schema. The skills use the user schema in `<targetDir>`, in each repo with no plan-lite schema. Other users of this repo can have another version of the schema. A user or a CI job with no plan-lite schema cannot run `openspec` commands on a plan-lite change of this repo. To give the team one schema, ask `openspec-lite-schema` to install the schema in the repo."
 - If `git rev-parse --show-toplevel` succeeds, tell the user to commit each of `openspec/schemas/plan-lite/` and `openspec/config.yaml` that this run changed. The user copy is not in the repo.
 - If this run changed no file, say nothing about commits.
 - If `git rev-parse --show-toplevel` fails, the repo does not use git. Say nothing about commits.

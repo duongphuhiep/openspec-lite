@@ -202,7 +202,7 @@ Upgrade only to follow a team convention: your team does not accept plan-lite an
 
 ## Compatibility
 
-Run `apm update` to get the newest release in your range. A minor or patch release can update the plan-lite schema. The skills then replace the copy in your repo, after they ask you. Only a breaking schema change needs a new major tag.
+Run `apm update` to get the newest release in your range. A minor or patch release can update the plan-lite schema. The skills then replace the schema. They ask you first only for the repo copy. They replace the user copy with no question. Only a breaking schema change needs a new major tag.
 
 | openspec-lite major tag | OpenSpec CLI     |
 | ----------------------- | ---------------- |
