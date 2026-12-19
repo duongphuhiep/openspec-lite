@@ -24,6 +24,7 @@
 
 ## Facts
 <!-- Non-obvious facts found during exploration, grilling, the tasks preview, or apply, as "- F<n>: <fact>", with the source and a source emoji: 👤 the user, 📖 documentation, 🎫 a ticket, 📊 an external report, 🌐 online research or a community, 🔬 a test run or a probe, 🔍 a long analysis of the code. A non-obvious fact needs an answer of the user, a run or a test result, research of remote sources (documentation on the internet, another repo, logs, a remote database), a long analysis of the code, or other work that is worth an agent to find it. A run alone is not enough: if a reader can see the result in the code or in the file list, the fact is obvious. A fact that the user gave (👤) is always non-obvious. Do not record a guess. Do not record an obvious fact or a well-known fact: write such a fact in the "because" part of the 🤖 decision that it justifies. Do not record numbers or statistics that soon go out of date. A number as a reference or an example is OK. -->
+- F1: 🔬 OpenSpec 1.14.2 accepts a fenced ```go-pseudo-code block in a requirement, after the SHALL sentence and before the first `#### Scenario:`. `openspec validate` passes, and `openspec archive --yes` copies the block unchanged into `openspec/specs/<capability>/spec.md`. Source: a probe in a temp repo with `openspec new change`, `openspec validate demo`, and `openspec archive demo --yes`.
 
 ## Decisions
 <!-- Keep only the current decisions, not a history. When you add a decision, check the others. Remove each 🤖 decision that a new decision supersedes. If a new instruction of the user supersedes a decision with no 🤖, remove the old decision. Update each 🤖 decision that a new decision makes stale. Change a decision with no 🤖 only on an answer or an instruction of the user, or to move a choice that you added into its own 🤖 decision. Then remove each fact that justifies no current decision or constraint, except a non-obvious fact. -->
@@ -56,3 +57,15 @@ Chose the propose skill to carry the pseudo-code rule, because the propose skill
 ### Decision D7: Add the pseudo-code rule to plan.md of a coding project
 
 Chose to add the pseudo-code rule to the guidance comments of `plan.md` when propose confirms that the repo is a coding project. Reason not checked.
+
+### Decision D8: One pseudo-code comment after the ID comment 🤖
+
+Chose to add one guidance comment right after the ID comment of `plan.md`, with the main language and the block tag, for example `<!-- Pseudo-code: this is a Go project. ... Tag each block go-pseudo-code. -->`, because the tasks preview and apply then read the language from `plan.md`, and do not detect the language again. Rejected an edit of each section comment, because one comment is easier to find and to delete. The plan hash ignores HTML comments, so the comment does not make a preview stale.
+
+### Decision D9: Ask about the project type in the end question list 🤖
+
+Chose that propose asks "Is this a coding project, and which language is the main language?" in the numbered list of section 4, when the scan of D5 is not sure, because a separate turn before `plan.md` delays the plan for a rare case. On the answer, propose adds the comment of D8, and rewrites the items where pseudo-code fits. Rejected a question before `plan.md`, because the other questions of propose also come in section 4.
+
+### Decision D10: Place of a pseudo-code block in a requirement 🤖
+
+Chose to put a pseudo-code block of a requirement after the SHALL sentence and before the first `#### Scenario:`, because F1 shows that OpenSpec validates and archives this form. An ADR keeps a block in the section where the item goes: `## Context` for a fact, `## Decision` for a decision.
