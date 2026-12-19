@@ -40,6 +40,8 @@ Each constraint, open question, fact, and decision has a short ID, such as `C1` 
 
 `plan.md` is a compact form of `proposal.md`, `design.md`, and `specs/`. It has no overlap between sections, so it is easier to review.
 
+In a coding project, the agents write an algorithm, the steps of a process, or data in `plan.md` with pseudo-code in the main language of the project, for example a ` ```go-pseudo-code ` block. Archive and upgrade keep the blocks in the specs, the ADRs, and `design.md`.
+
 At archive time, the AI separates the items that last: requirements and contracts go to specs, and decisions go to ADRs with the facts that justify them.
 
 A custom OpenSpec schema alone can give you a one-artifact workflow. openspec-lite adds the preview, upgrade, and promotion steps around it.

@@ -69,3 +69,19 @@ Chose that propose asks "Is this a coding project, and which language is the mai
 ### Decision D10: Place of a pseudo-code block in a requirement 🤖
 
 Chose to put a pseudo-code block of a requirement after the SHALL sentence and before the first `#### Scenario:`, because F1 shows that OpenSpec validates and archives this form. An ADR keeps a block in the section where the item goes: `## Context` for a fact, `## Decision` for a decision.
+
+### Decision D11: The block tag uses the lowercase language name 🤖
+
+Chose `<tag>` as the lowercase name of the main language, with no space and no symbol, for example `go`, `typescript`, and `csharp` for C#, because the example of C3 writes `csharp-pseudo-code`, and a Markdown fence tag with `#` or a space is not one word.
+
+### Decision D12: A block of one item stays in that item 🤖
+
+Chose to put a block that only one item uses in that item, after the text of the item, because D3 moves only a block of more than one item to `### How it works`.
+
+### Decision D13: A How-it-works block at promotion 🤖
+
+Chose that archive copies a block of `### How it works` into each requirement and each ADR of an item that the block illustrates, and that upgrade copies the block once into `## Context` of `design.md`, because `## Background` is not a promoted item, and the second outcome of the Goal keeps the blocks. Rejected one copy in a single requirement, because a reader of another requirement then loses the block.
+
+### Decision D14: The project type answer is a step answer 🤖
+
+Chose to treat the answer to the project type question as an answer to a step question, so that `plan.md` records only the pseudo-code comment, and no fact or decision for the answer, because the comment already holds the result. Rejected a 👤 fact, because the comment and a fact would repeat the same thing.

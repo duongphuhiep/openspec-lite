@@ -168,6 +168,8 @@ openspec-lite-upgrade, at any time ──> proposal.md, specs/, design.md, tasks
 | Requirement sources, 🤖 marks of inferred items, prune of `plan.md` | `openspec-lite-upgrade/SKILL.md` |
 | Promotion filters, delta and ADR drafts, `Supersedes:`, summary | `openspec-lite-archive/SKILL.md` |
 | Sections and guidance comments of `plan.md` | `assets/plan-lite/templates/plan.md` |
+| Project type rule, pseudo-code comment, pseudo-code rule (D360, D361) | `openspec-lite-propose/SKILL.md` |
+| Pseudo-code block rule at promotion (D362) | Shared block of `openspec-lite-archive/SKILL.md` and `openspec-lite-upgrade/SKILL.md` |
 | Sections that the plan hash covers | `assets/plan-lite/plan-hash.mjs` |
 | Compatible OpenSpec versions | `openspec-version` in `schema.yaml`, read by `openspec-version.mjs` (D48) |
 | Terms | `GLOSSARY.md` |

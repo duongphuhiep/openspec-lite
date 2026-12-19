@@ -336,6 +336,11 @@ const tracksFile = applyConfig?.tracks ?? null;
 - The change has spec deltas: "Proceed with spec updates?"
 - If the CLI cannot read an answer from stdin, it blocks. For incomplete tasks, the code is `archive_tasks_incomplete`. For the other two prompts, the code is `archive_confirmation_required`. This is the same in 1.9.0.
 
+**Fenced block in a requirement** (source: a probe with `openspec new change`, `openspec validate`, and `openspec archive --yes` in a temp repo, 1.14.2, 2026-12-19):
+
+- A fenced block, for example ` ```go-pseudo-code `, after the SHALL sentence and before the first `#### Scenario:` of a requirement, passes `openspec validate`.
+- `openspec archive --yes` copies the block unchanged into `openspec/specs/<capability>/spec.md`.
+
 **Archive folder name**:
 
 - The name uses the local date, not the UTC date. `formatLocalDate()` uses `getFullYear()`, `getMonth()`, and `getDate()`. A run that crosses local midnight archives to the next date.

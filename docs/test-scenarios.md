@@ -725,6 +725,34 @@ Common start state for 23a and 23b:
 - `openspec/adr/` holds an ADR for D1, with `Status: Accepted` and `Change: add-slugify`. The ADR makes no claim that `plan.md`, the code, or the facts do not state (D289). An ADR for D2 fails, because its reason passes no filter (D298). An ADR for D3 is optional.
 - The end summary names D2 as a contract decision, and names the requirement that holds it (D314, D328). The change is in `openspec/changes/archive/`.
 
+## 24. Pseudo-code in a coding project
+
+**Steps**:
+
+1. Start a new repo with `README.md` that says "A TypeScript upload client for Node 20." Add `src/upload.ts` with an `upload(file)` function, and commit.
+2. Ask: "openspec-lite-propose: retry a failed upload 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. Keep the public API of `upload` the same."
+3. Answer no to "Do you want a tasks preview?".
+
+**Expected**:
+
+- The agent does not ask the project type question, because `README.md` names the tech stack (D360).
+- `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
+- The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the 3 attempts, the 3 waits, and the stop on a 4xx error.
+- If the block illustrates more than one item, the block is in `### How it works` under `## Background`. If the block illustrates one item, the block is in that item (D360).
+- "Keep the public API of `upload` the same" is a constraint in prose, with no block, because the constraint has no steps, no branch, and no data shape (D360).
+- `plan.md` has no `- [ ]` checkbox, and the agent writes no code in `src/`.
+
+**Variant 24b**: a repo that holds only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
+
+- The agent asks no project type question, or asks the project type question once in the end list. Both pass.
+- `plan.md` has no pseudo-code comment and no pseudo-code block (D360).
+
+**Variant 24c**: archive keeps a block. Start from the end state of scenario 24. Add the code, so that the tests pass and the done check passes, and commit. Run `openspec-lite-archive`. Expected:
+
+- The requirement for the retry keeps the ` ```typescript-pseudo-code ` block unchanged, after its SHALL sentence and before its first `#### Scenario:` (D362).
+- `openspec validate` passes, and the main spec after the archive holds the block.
+- If an ADR holds a decision with a block, the block is in the `## Decision` of the ADR. No block holds a `plan.md` ID (D362).
+
 ## Running the Scenarios Headless
 
 You can run each scenario without a person at the keyboard, with Claude Code in print mode. This is how the scenarios ran on 2026-10-15.

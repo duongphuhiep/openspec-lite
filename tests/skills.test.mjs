@@ -23,6 +23,7 @@ const shared = {
   "Failure rule": ["apply", "archive", "tasks-preview", "upgrade", "propose", "schema"],
   "Leftover plan.md questions": ["apply", "archive", "tasks-preview", "upgrade"],
   "Reply order rule": ["apply", "archive", "tasks-preview", "upgrade", "propose", "schema"],
+  "Pseudo-code block rule": ["archive", "upgrade"],
 };
 
 for (const [title, skills] of Object.entries(shared)) {

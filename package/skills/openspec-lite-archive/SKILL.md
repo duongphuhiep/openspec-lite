@@ -32,6 +32,7 @@ How to read this skill:
 - If a fact of `plan.md` has no source emoji, add no emoji, and do not guess the source of the fact. Give the source in words only when the fact names the source.
 - A 🤖 in an HTML comment, for example in a template comment of `plan.md`, is not a mark.
 - A decision is a 🤖 decision only when the heading of the decision ends with 🤖.
+- When you draft a requirement or an ADR from a `plan.md` item that holds a pseudo-code block, follow the pseudo-code block rule.
 
 ### ID rule
 
@@ -45,6 +46,20 @@ How to read this skill:
 - The user can have fixed a delta file of an earlier run after a `validate` failure.
 - Do not change or delete a requirement of a delta file of an earlier run.
 - Do not delete a delta file of an earlier run.
+
+### Pseudo-code block rule
+
+- A pseudo-code block is a fenced block of `plan.md` with a tag that ends with `-pseudo-code`, for example ` ```go-pseudo-code `.
+- When you write a requirement, an ADR, or a section of `design.md` from a `plan.md` item that holds a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
+- Copy the block unchanged. Replace only the `plan.md` IDs in the block, as the ID rule says.
+- Do not turn a pseudo-code block into prose. A user who does not want a block removes the block from `plan.md` first.
+- In a requirement, put the block after the SHALL sentence, and before the first `#### Scenario:`. OpenSpec 1.14.2 validates this form, and `openspec archive` copies the block unchanged into the main spec.
+- In an ADR, put the block in `## Context` for a fact, and in `## Decision` for a decision.
+- In `design.md`, put the block in the section where the item goes.
+- A block in the `### How it works` subsection of `## Background` illustrates more than one item.
+- In a requirement or an ADR, copy a block of `### How it works` into each requirement and each ADR of an item that the block illustrates.
+- In `design.md`, copy a block of `### How it works` once, into `## Context`.
+- A copied pseudo-code block is not an inferred item, and gets no 🤖.
 
 ### Failure rule
 

@@ -1,7 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,4 +120,16 @@ test("a fence closes only with the same character, at least the same length, and
     assert.equal(r.status, 1, plan);
     assert.match(r.stderr, /missing heading: ## Constraints/);
   }
+});
+
+test("the pseudo-code comment of propose and a block change in How it works behave as the skills say", () => {
+  const propose = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-propose/SKILL.md", import.meta.url)), "utf8");
+  const comment = propose.match(/^ *(<!-- Pseudo-code: .*-->)$/m)?.[1].replace(/<language>/g, "Go").replace(/<tag>/g, "go");
+  assert.ok(comment, "propose has no pseudo-code comment");
+  const ref = hash(baseWithBackground).stdout;
+  assert.equal(hash(comment + "\n\n" + baseWithBackground).stdout, ref, "the comment before the first heading");
+  const withBlock = (body) => baseWithBackground.replace("Scope: A, B\n", "Scope: A, B\n\n### How it works\n\n```go-pseudo-code\n" + body + "\n```\n");
+  const a = hash(withBlock("if err != nil { panic(err) }"));
+  assert.equal(a.status, 0, a.stderr);
+  assert.notEqual(a.stdout, hash(withBlock("if err != nil { return err }")).stdout, "an edit in the block makes the preview stale");
 });

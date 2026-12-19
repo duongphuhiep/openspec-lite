@@ -26,6 +26,8 @@ How to read this skill:
 - When you record a fact, follow the fact rule.
 - When you record a decision, follow the decision rule.
 - When you add an item to `plan.md`, give the item an ID with the ID rule.
+- If `plan.md` has the pseudo-code comment, write each item with the pseudo-code rule.
+- A pseudo-code block in `plan.md` is not code. The rule "Do not write code" does not apply to a pseudo-code block.
 
 ### Failure rule
 
@@ -234,6 +236,9 @@ Do these checks in order. When the checks are done, go to section 3.
 5. Fill `plan.md`:
    - Input: the request, the answers of the user, the outcomes that stay in this change, and the list of open points of section 1.
    - Output: `openspec/changes/<name>/plan.md`.
+   - Before you fill `plan.md`, find the project type with the project type rule.
+   - If the project type rule gives a coding project, add the pseudo-code comment on the line after the ID comment of `plan.md`.
+   - If the project type rule gives "not a coding project" or "not sure", add no pseudo-code comment. If the result is "not sure", section 4 asks the project type question.
    - Fill only what is known. Leave the other sections empty.
    - Write `## Goal` with the goal rule, from the outcomes that stay in this change.
    - Record each open point of the list in `## Open Questions` with the question rule.
@@ -255,7 +260,7 @@ Do these checks in order. When the checks are done, go to section 3.
 
 ### Question rule
 
-- Outside the Level 1 fix, propose decides no open point, and reads the code only for the split check, for the Level 1 test, and to answer a question of the user.
+- Outside the Level 1 fix, propose decides no open point, and reads the code only for the split check, for the Level 1 test, for the project type rule, and to answer a question of the user.
 - Record each open point as an open question in `## Open Questions`. The tasks preview tries to decide the open question later.
 - If the user says to keep a question open, end the text of the question with "(kept open by the user)".
 - Add the "(kept open by the user)" marker only when the user says to keep the question open.
@@ -321,6 +326,45 @@ Do these checks in order. When the checks are done, go to section 3.
 - You can use the `plan.md` IDs in `plan.md` and in your reply to the user, for example in the summary.
 - In another file, a code comment, or a commit message, refer to an item by its title, or a short form of its text, with the change name.
 
+### Project type rule
+
+- Input: `CLAUDE.md`, `README.md`, and the project docs of the repo, and the file list of the repo.
+- Output: one of three results: a coding project with its main language, "not a coding project", or "not sure".
+- Search `CLAUDE.md`, `README.md`, and the project docs for the tech stack of the project.
+- If the docs name a tech stack with a programming language, the result is a coding project. The main language is the language of that tech stack.
+- If the docs name no tech stack, guess the result from the file list.
+- If the repo holds mainly `.md`, `.html`, and `.json` files, the result is "not a coding project".
+- If the repo holds mainly the source files of one programming language, the result is a coding project. The main language is that language.
+- If you are not sure of the project type, or not sure of the main language, the result is "not sure".
+- The project type question is: "Is this repo a coding project, and which programming language is its main language?"
+- The project type question is a step question of the answer rule.
+- If the user answers that the repo is a coding project, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite each item of `plan.md` where pseudo-code fits, with the pseudo-code rule.
+- If the user answers that the repo is not a coding project, add no pseudo-code comment, and write no pseudo-code.
+
+### Pseudo-code comment
+
+- The pseudo-code comment is a guidance comment of `plan.md`. The other skills read the comment, and follow it when they edit `plan.md`.
+- `<language>` is the main language of the project.
+- `<tag>` is the lowercase name of the main language, with no space and no symbol, for example `go`, `typescript`, or `csharp` for C#.
+- Write the pseudo-code comment in this exact form:
+
+  ```markdown
+  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If one block illustrates more than one item, put the block in "### How it works" under "## Background". Write no pseudo-code where prose is better. -->
+  ```
+
+### Pseudo-code rule
+
+- Follow the pseudo-code rule only when `plan.md` has the pseudo-code comment.
+- Write a constraint, a decision, an open question, or the background with pseudo-code where pseudo-code explains the item better than prose.
+- Use pseudo-code for an algorithm, the steps of a process, or data.
+- Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
+- A pseudo-code block can replace a schema drawing, or complement the drawing.
+- Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
+- Tag each block in Markdown with ` ```<tag>-pseudo-code `.
+- Use symbol names that express the idea. The names can differ from the names in the real code.
+- If one block illustrates more than one item, put the block in a `### How it works` subsection of `## Background`. Each item can refer to the block.
+- If only one item uses a block, put the block in that item, after the text of the item.
+
 ### Moved-out outcome rule
 
 - Name each outcome that the user moved out, and tell the user to run `openspec-lite-propose` for each outcome.
@@ -333,7 +377,8 @@ Do these checks in order. When the checks are done, go to section 3.
    - Follow the moved-out outcome rule.
    - Go to step 2.
 2. At the end of the reply, after the summary, write the questions in one numbered list:
-   - First, each open question that you recorded in `plan.md`, so that the user can answer the open question.
+   - If the project type rule gave "not sure", first ask the project type question.
+   - Then, each open question that you recorded in `plan.md`, so that the user can answer the open question.
    - Do not ask a question that ends with "(kept open by the user)", or a question that ends with "(left to the agent by the user)".
    - Do not ask a question that the user said in this session that the user cannot answer now. Name the question as still open.
    - Last, the question: "Do you want a tasks preview?"

@@ -24,6 +24,10 @@ _Avoid_: Finding, note
 A fact that needs one of these to find: an answer of the user; a run or a test result; research of remote sources, for example documentation on the internet, another repo, logs, or a remote database; a long analysis of the code; or other work that is worth an agent to find it. A fact that a reader can easily deduce from the code or the file list is not one, also if a run found it (D198). A plan keeps it also when no decision uses it, and archive keeps it in an ADR if the change depends on it (D179, D184).
 _Avoid_: Tool fact, finding
 
+**Pseudo-code block**:
+A fenced block in a plan of a coding project, with the tag `<language>-pseudo-code`. It writes an item, for example an algorithm, the steps of a process, or data, with the keywords of the main language mixed with natural language. Its symbol names can differ from the real code. Archive and upgrade copy it unchanged (D360, D362).
+_Avoid_: Code snippet, sample code
+
 **Item ID**:
 The short ID of a constraint, open question, fact, or decision in a plan: `C<n>`, `OQ<n>`, `F<n>`, or `D<n>`. It is unique only in its plan. It appears only in the plan, in its tasks preview, and in a reply to the user. In another file, an item is named by its title, or a short form of its text, with the change name.
 _Avoid_: Number, key
