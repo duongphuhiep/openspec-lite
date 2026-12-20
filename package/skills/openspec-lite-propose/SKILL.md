@@ -265,6 +265,8 @@ Do these checks in order. When the checks are done, go to section 3.
 - `## Goal` holds one outcome by preference.
 - If the change has more than one outcome, write one outcome per bullet in `## Goal`.
 - Write each outcome of `## Goal` in one or two sentences.
+- Write each outcome of `## Goal` only with the details that the request or a reply of the user gives.
+- Do not add a detail to an outcome of `## Goal` that the user did not give. If the outcome needs a detail that the user did not give, record the detail as an open point with the question rule.
 
 ### Question rule
 
