@@ -494,7 +494,11 @@ Do steps 5.1 to 5.4 in order.
 - After a yes, if no section is left, delete `plan.md`. A section with only an HTML comment counts as no section.
 - After a yes, say in one line what you deleted and what you kept.
 - After a yes, if an item is kept and no artifact holds it, repeat in one line the advice of section 3 for the item.
-- Do not write the summary again.
+- After the answer, yes or no, end the reply with the next-step advice:
+  - Say that from now on the change uses the stock skills: `/opsx:apply` and `/opsx:archive`.
+  - If `design.md` has `### Decision` entries, warn: stock `/opsx:archive` does not turn them into ADRs.
+  - If `design.md` has `### Decision` entries, say: to keep them as ADRs, copy them to `openspec/adr/` before the archive. `openspec-lite-archive` can do this copy: run it before `/opsx:archive`.
+- After the answer, write only the lines that step 5.4 gives. Do not repeat another item of the summary of section 3, for example the review advice or the open questions.
 - Upgrade ends here.
 
 ## 3. End
@@ -509,13 +513,11 @@ Write the summary in the reply of step 5.3, before the prune question. In the su
 - The 🤖 mark of a decision of `plan.md` goes away only after an action of the user: a yes in the question turn of step 2, a yes of an earlier run that exception 3 of the agent-decision rule finds, an answer that supersedes, changes, or corrects the decision, or an edit of the user.
 - Do not ask the user again to confirm a decision that has the confirmation of the user, also on a resumed run.
 - Say the final `skip_specs` state: absent, because the change has spec deltas, or set, because it has none.
-- Say that from now on the change uses the stock skills: `/opsx:apply` and `/opsx:archive`.
 - Name each part of the answer whose artifact the resume rule kept. Tell the user to add the part to that artifact by hand.
 - Name each `plan.md` item that stays in `plan.md` and that no artifact holds, also each content that step 5.2 lists as "kept, in no artifact".
 - Name each item that stays in `plan.md` one time.
 - For each item that stays in `plan.md` and that no artifact holds, advise the user to add the item to an artifact by hand, or to resolve the item before `/opsx:apply`. Give the reason: the stock skills do not read `plan.md`.
-- If `design.md` has `### Decision` entries, warn: stock `/opsx:archive` does not turn them into ADRs.
-- If `design.md` has `### Decision` entries, say: to keep them as ADRs, copy them to `openspec/adr/` before the archive. `openspec-lite-archive` can do this copy: run it before `/opsx:archive`.
+- Do not give the next-step advice of step 5.4 in the summary. Step 5.4 gives the next-step advice after the answer.
 - At the end of the summary, advise the user to review all artifacts.
 - At the end of the summary, if an artifact has 🤖 items, advise the user to review each 🤖 item: remove the mark to accept the item, or delete the item.
 - At the end of the summary, advise an extra review of `tasks.md`, because `tasks.md` is a contract, not a reference.
