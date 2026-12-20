@@ -174,7 +174,8 @@ Do these checks in order.
   2. List each item that you recorded, with its ID.
   3. Tell the user to make the requested edit in `plan.md` and to run this skill again.
   4. If the requested edit answers an open question, name the question with its ID, and tell the user to remove the question in the same edit of `plan.md`.
-  5. End your turn.
+  5. If the item of the requested edit uses a shared pseudo-code block, name the heading of the block, and tell the user to update the block in the same edit of `plan.md`.
+  6. End your turn.
 - A new constraint in a reply follows the answer rule.
 - If a reply after step 8 changes no item of `plan.md`, answer the reply. Do not run step 8 again.
 - If the user replies after step 8, the reply changes an item of `plan.md`, and the reply does not ask to change Goal, Background, Non-Goals, or Constraints, do these actions in order:
@@ -519,8 +520,10 @@ When the checks are done, go to step 6.
 - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
 - A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
 - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
-- A section that you can edit is a section that the rules of this skill let you edit.
+- A section that you can edit is a section that the rules that you follow now let you edit.
 - An item that you can edit is an item in a section that you can edit, and not a decision with no 🤖. You can edit a decision with no 🤖 only when the user tells you to change that decision.
+- An item that you add in this run is an item that you can edit.
+- After an answer to the project type question, you can change the form of a decision with no 🤖, but not its meaning.
 - "You can edit the block" means that you can edit the section and the item that hold the block.
 - The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
 - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
@@ -529,7 +532,9 @@ When the checks are done, go to step 6.
 - When you change an item that uses a shared pseudo-code block, and you cannot edit the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
 - If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
 - If an item that you add or change contradicts a pseudo-code block that you cannot edit, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
-- Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit. If no such item exists, remove the block with the item.
+- Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit.
+- If no item that you can edit uses the block, and an item that you cannot edit still uses the block, move the block into `### How it works` if you can edit `## Background`. If you cannot edit `## Background`, keep the item that holds the block, and name the heading in the end summary. Tell the user to move the block in `plan.md`.
+- If no other item uses the block, remove the block with the item.
 - If no item uses a shared pseudo-code block any more, and you can edit the block, remove the block.
 - If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
 - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.

@@ -758,9 +758,9 @@ Common start state for 23a and 23b:
 - No requirement and no ADR says "See Retry loop." (D362).
 - If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
 
-**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does a network error with no HTTP status stop the retry? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
+**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does each retry log a line, and with which fields? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
 
-- The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision (D361).
+- The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision. (D361).
 - If the decision contradicts the block of `#### Retry loop`, the end summary names `Retry loop`, and tells the user to update the block in `plan.md` (D360).
 - A new block holds no step that the decision text does not state (D360).
 - The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
@@ -771,7 +771,7 @@ Common start state for 23a and 23b:
 - After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
 - After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and says how to remove the comment (D360, D361).
 
-**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". If upgrade asks a question before the prune question, answer yes to each planned requirement, in one reply. At the prune question, answer yes. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
+**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". If upgrade asks a question before the prune question, answer yes to each planned requirement, in one reply. At the prune question, answer yes. Then run `openspec-lite-archive`. If archive lists 🤖 lines of `specs/` or `design.md`, remove each 🤖 by hand, answer "I removed the marks.", and run `openspec-lite-archive` again. Answer yes to the archive question. Expected:
 
 - `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
 - Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block without its heading, after its SHALL sentence in prose, and before its first `#### Scenario:`.

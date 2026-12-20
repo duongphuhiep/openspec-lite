@@ -164,7 +164,7 @@ openspec-lite-upgrade, at any time ──> proposal.md, specs/, design.md, tasks
 | Rule | Where it lives |
 | --- | --- |
 | Skill names and trigger descriptions (D42, D104, D116, D316) | The `description` of each `package/skills/*/SKILL.md` |
-| Shared blocks: OpenSpec root, change selection, guard, schema check, leftover `plan.md` questions, failure rule, reply order rule, pseudo-code rule, pseudo-code block rule | Each workflow skill that has the block. `tests/skills.test.mjs` lists the blocks. |
+| Shared blocks: OpenSpec root, change selection, schema check, leftover `plan.md` questions, failure rule, reply order rule, pseudo-code rule, pseudo-code block rule | Each workflow skill that has the block. `tests/skills.test.mjs` lists the blocks. |
 | Schema install, target choice, `install.mjs` contract, archive guidance in `openspec/config.yaml` | `openspec-lite-schema/SKILL.md`, `openspec-lite-schema/scripts/install.mjs` |
 | Split question, Level 1 fix, change name, first `plan.md` | `openspec-lite-propose/SKILL.md` |
 | Preview template, plan hash, records during the preview | `openspec-lite-tasks-preview/SKILL.md` |

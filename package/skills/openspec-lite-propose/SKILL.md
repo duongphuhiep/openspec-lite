@@ -347,7 +347,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - Add no pseudo-code comment before the user names one main language. Do not run the tasks preview before the answer to the main language question.
 - If the answer to the main language question names one main language, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite the items as for an answer to the project type question.
 - If the answer to the main language question names no single main language, handle the answer as no answer to the project type question.
-- If you ask the main language question, ask no other question in that reply. Ask the tasks-preview question in the reply after the main language answer.
+- If you ask the main language question, ask no other question in that reply. If no tasks-preview answer exists, ask the tasks-preview question in the reply after the main language answer.
 - If the user gives no answer to the project type question, add no pseudo-code comment. Do not ask the project type question again in this session.
 
 ### Pseudo-code comment
@@ -368,8 +368,10 @@ Do these checks in order. When the checks are done, go to section 3.
 - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
 - A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
 - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
-- A section that you can edit is a section that the rules of this skill let you edit.
+- A section that you can edit is a section that the rules that you follow now let you edit.
 - An item that you can edit is an item in a section that you can edit, and not a decision with no 🤖. You can edit a decision with no 🤖 only when the user tells you to change that decision.
+- An item that you add in this run is an item that you can edit.
+- After an answer to the project type question, you can change the form of a decision with no 🤖, but not its meaning.
 - "You can edit the block" means that you can edit the section and the item that hold the block.
 - The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
 - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
@@ -378,7 +380,9 @@ Do these checks in order. When the checks are done, go to section 3.
 - When you change an item that uses a shared pseudo-code block, and you cannot edit the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
 - If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
 - If an item that you add or change contradicts a pseudo-code block that you cannot edit, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
-- Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit. If no such item exists, remove the block with the item.
+- Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit.
+- If no item that you can edit uses the block, and an item that you cannot edit still uses the block, move the block into `### How it works` if you can edit `## Background`. If you cannot edit `## Background`, keep the item that holds the block, and name the heading in the end summary. Tell the user to move the block in `plan.md`.
+- If no other item uses the block, remove the block with the item.
 - If no item uses a shared pseudo-code block any more, and you can edit the block, remove the block.
 - If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
 - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
@@ -409,7 +413,7 @@ Do these checks in order. When the checks are done, go to section 3.
    - Show the change name and the path of `plan.md`.
    - If a stopped Level 1 fix changed code that you did not revert, name each file of that code.
    - Follow the moved-out outcome rule.
-   - If you added the pseudo-code comment, name the main language and the file that gave the main language. Tell the user to remove the comment from `plan.md` to get no pseudo-code.
+   - If you added the pseudo-code comment, name the main language and the file that gave the main language. Tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code.
    - Go to step 2.
 2. At the end of the reply, after the summary, write the questions in one numbered list:
    - If the project type rule gave "not sure", first ask the project type question.
@@ -421,7 +425,7 @@ Do these checks in order. When the checks are done, go to section 3.
    - If the list has no question, because the request answers the tasks-preview question, follow that answer now.
    - When the user replies, first record the reply with the answer rule.
    - If you added, changed, or removed an item in `plan.md`, list each such item, with its ID.
-   - If you added the pseudo-code comment after the reply, name the main language, and say that the answer of the user gave the main language. Tell the user to remove the comment from `plan.md` to get no pseudo-code.
+   - If you added the pseudo-code comment after the reply, name the main language, and say that the answer of the user gave the main language. Tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code.
    - If you added an outcome to the Goal, quote the new outcome. If you changed an outcome of the Goal, quote the old outcome and the new outcome.
    - The tasks-preview answer is the answer of the reply to the tasks-preview question. If the reply does not answer the tasks-preview question, the tasks-preview answer is the answer of an earlier reply of this session, and else the answer of the request.
    - Then, if the tasks-preview answer is yes, run the `openspec-lite-tasks-preview` skill. Give `<name>` and the OpenSpec root in the prompt of the skill call.
