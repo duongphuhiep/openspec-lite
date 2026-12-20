@@ -733,11 +733,13 @@ Common start state for 23a and 23b:
 
 1. After the setup, add `README.md` that says "A TypeScript upload client for Node 20." Add `src/upload.ts` with an `upload(file)` function, and commit.
 2. Ask: "openspec-lite-propose: retry a failed upload 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. Keep the public API of `upload` the same."
-3. Answer no to "Do you want a tasks preview?".
+3. If the agent asks the Level 1 question, answer no.
+4. Answer no to "Do you want a tasks preview?".
 
 **Expected**:
 
 - The agent does not ask the project type question, because `README.md` names the tech stack (D360).
+- The summary names TypeScript as the main language and `README.md` as its source, and says how to remove the pseudo-code comment (D360).
 - `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
 - The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
 - If the block illustrates more than one item, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that the block illustrates names the heading. If the block illustrates one item, the block is in that item (D360).
@@ -753,6 +755,7 @@ Common start state for 23a and 23b:
 
 - The requirement for the retry keeps the ` ```typescript-pseudo-code ` block of `#### Retry loop` unchanged, after its SHALL sentence in prose and before its first `#### Scenario:` (D362).
 - `openspec validate` passes, and the main spec after the archive holds the block.
+- No requirement and no ADR says "See Retry loop." (D362).
 - If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
 
 **Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does a network error with no HTTP status stop the retry? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
@@ -767,10 +770,10 @@ Common start state for 23a and 23b:
 - After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
 - After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and says how to remove the comment (D360, D361).
 
-**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". Answer "None" to the question if the change has a requirement other than the planned ones. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
+**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". Answer "None" to the question if the change has a requirement other than the planned ones. Answer yes to each planned requirement that upgrade asks about, in the same reply. At the prune question, answer yes. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
 
 - `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
-- If upgrade writes a requirement for the retry, the requirement holds the block after its SHALL sentence in prose.
+- Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block after its SHALL sentence in prose, and before its first `#### Scenario:`.
 - No promoted text says "See Retry loop." (D362).
 - On the guard path, the ADR of the fixed wait list holds the block in `## Decision` (D362).
 

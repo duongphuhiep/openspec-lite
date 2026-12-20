@@ -517,8 +517,17 @@ When the checks are done, go to step 6.
 - The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
 - The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
 - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
+- A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
+- An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
+- A section that you can edit is a section that the rules of this skill let you edit.
+- The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
 - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
-- If `plan.md` has no pseudo-code comment, and an item that you change holds a pseudo-code block, keep the block, and update the block to match the item.
+- When you change an item that holds a pseudo-code block, keep the block, and update the block to match the item.
+- When you change an item that uses a shared pseudo-code block, and you can edit the section of the block, update the block, so that the block matches each item that uses the block.
+- When you change an item that uses a shared pseudo-code block, and you cannot edit the section of the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
+- Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit. If no such item exists, remove the block with the item.
+- If no item uses a shared pseudo-code block any more, and you can edit the section of the block, remove the block.
+- If no item uses a shared pseudo-code block any more, and you cannot edit the section of the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
 - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
 - The main language is the language that the pseudo-code comment names. Do not find the language again.
 - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
@@ -529,16 +538,12 @@ When the checks are done, go to step 6.
 - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
 - Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
 - Use symbol names that express the idea. The names can differ from the names in the real code.
-- Do not use a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`) in a block.
+- Do not invent a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`). A real name that the item text states, for example the key `F1`, is correct.
 - If only one item uses a block, put the block in that item, after the text of the item.
-- A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
 - If you can edit `## Background`, put a shared pseudo-code block in a `### How it works` subsection of `## Background`, under its `#### <title>` heading.
-- If you cannot edit `## Background`, put a shared pseudo-code block in the first item that uses the block, after the text of the item, under its `#### <title>` heading.
-- In each item that uses a shared pseudo-code block, name the `#### <title>` heading of the block, for example "See Retry loop."
-- When you change an item that names a shared pseudo-code block, update the block, so that the block matches each item that names the block.
-- If you cannot edit `## Background`, do not change a shared pseudo-code block of `### How it works`. If the item that you change no longer matches the block, put a new block in the item, and remove the name of the heading from the item.
-- If no item names a shared pseudo-code block of `### How it works` any more, remove the block.
-- The pseudo-code block rule of archive and upgrade copies a shared pseudo-code block only into the items that name the heading of the block.
+- If you cannot edit `## Background`, put a shared pseudo-code block in the first item that uses the block and that you can edit, after the text of the item, under its `#### <title>` heading.
+- Name the heading of a shared pseudo-code block only in an item that you can edit.
+- The pseudo-code block rule of archive and upgrade copies a shared pseudo-code block only into the items that use the block.
 
 ### ID rule
 

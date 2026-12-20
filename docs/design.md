@@ -116,7 +116,7 @@ openspec-lite/
 - `exit-code.test.mjs` skips the missing-command case on Windows, where the shell reports it (D202).
 - `scripts/break-delta.sh` is the 13a helper: it removes the `#### Scenario:` blocks of the first delta that the agent writes (D203).
 - `skills.test.mjs`: the shared blocks `### OpenSpec root`, `### Change selection`, `### Schema check`, `### Leftover plan.md questions`, `### Failure rule`, `### Reply order rule`, `### Pseudo-code rule`, and `### Pseudo-code block rule` are the same text in each skill that has them. The failure rule, the reply order rule, and the pseudo-code rule of `apply.instruction` are the same text as the blocks of the skills (D300, D361). When you edit one copy, edit each other copy (D237, D281). Inside one file, a rule that appears more than once is written once, as a named rule, and the other places refer to it by its name. A reference never crosses files, because an agent loads one skill at a time (D340).
-- `scenario-fixtures.test.mjs`: the `tasks-preview.md` of the `after-preview` fixture has the `plan-sha256` of its `plan.md` (D199).
+- `scenario-fixtures.test.mjs`: the `tasks-preview.md` of the `after-preview` fixture has the `plan-sha256` of its `plan.md` (D199). Line 2 of the `plan.md` of the `finished-upload-retry` fixture is the pseudo-code comment of propose for TypeScript (D361). The repo copy `openspec/schemas/plan-lite/` equals the assets (D363).
 
 
 ## 3. Architecture

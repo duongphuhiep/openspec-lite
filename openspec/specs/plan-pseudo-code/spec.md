@@ -40,4 +40,4 @@ Archive and upgrade SHALL copy each pseudo-code block of a promoted `plan.md` it
 
 #### Scenario: Upgrade of a How-it-works block
 - **WHEN** `## Background` of `plan.md` has a `### How it works` block, and the change is upgraded
-- **THEN** `design.md` holds the block once, in `## Context`
+- **THEN** `design.md` holds the block once in `## Context` with its heading, and in each `### Decision` entry of an item that names the heading
