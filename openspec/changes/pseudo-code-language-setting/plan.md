@@ -110,3 +110,24 @@ Chose two runs of the count. The first run does not count an ambiguous extension
 
 ### Decision D9: Match an ambiguous extension to the most popular language of the first run
 Chose that the second run counts an ambiguous extension as the most popular language of the first run that is one of the languages of the extension. If no language of the first run matches, the second run does not count the file. Reason not checked. See Default language detection.
+
+### Decision D10: Ship `project-language.mjs` with the schema scripts 🤖
+Chose to put `project-language.mjs` in `assets/plan-lite/`, next to `plan-hash.mjs` and `plan-status.mjs`, so that propose runs `<schemaDir>/project-language.mjs`, because the skills find each shared script there. The new file bumps the schema version.
+
+### Decision D11: The output of `project-language.mjs` 🤖
+Chose one output line: `language: <name> <share>%`, or `language: none` when the repo has no programming language, because propose reads one line, as it reads the `ok:` line of `openspec-version.mjs`. `<share>` is the rounded percent of the bytes of all counted programming languages.
+
+### Decision D12: The files that the count skips 🤖
+Chose to skip the tool folders and files that the old project type rule skips (`.git/`, `openspec/`, `node_modules/`, `apm_modules/`, `.apm-local/`, the agent harness folders, `apm.yml`, `apm.lock.yaml`, and each dot file), the folders `vendor/`, `dist/`, and `build/`, minified files such as `*.min.js`, and each file that `.gitattributes` marks `linguist-vendored`, `linguist-generated`, or `linguist-documentation`, because these files are not code that the user writes.
+
+### Decision D13: An extension that is not in the table is not counted 🤖
+Chose an extension table of the common programming languages, and to count no file whose extension is not in the table. Reason not checked.
+
+### Decision D14: The text of the default message 🤖
+Chose this message: "I set the pseudo-code language of this repo to <language>, the main programming language of the repo (<share>% of the code). The agents write the pseudo-code of `plan.md` in this language to explain how a change works, and you read and edit that pseudo-code. Set the language that you know best in `openspec/config.yaml`, under `openspec-lite.pseudo-code-language`. Set `none` to get no pseudo-code. Old plans keep their language." Reason not checked.
+
+### Decision D15: The pseudo-code comment names the setting, not the project 🤖
+Chose to change the start of the pseudo-code comment from "this is a <language> project" to "write the pseudo-code in <language>, the pseudo-code language of `openspec/config.yaml`", because the language of the user can differ from the language of the repo, and the old text then states a false fact.
+
+### Decision D16: A new script appends the setting
+Chose a new Node script with no YAML library that writes the key. The script appends the `openspec-lite:` block only when `openspec/config.yaml` has no top-level `openspec-lite:` key, because an append keeps the other keys and comments and needs no YAML parser.
