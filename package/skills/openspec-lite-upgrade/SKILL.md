@@ -493,12 +493,13 @@ Do steps 5.1 to 5.4 in order.
 - After a yes, keep the ID comment at the top of `plan.md` while a section is left.
 - After a yes, if no section is left, delete `plan.md`. A section with only an HTML comment counts as no section.
 - After a yes, say in one line what you deleted and what you kept.
+- In the line of what you kept, you can name the task of `tasks.md` that also holds a kept question.
 - After a yes, if an item is kept and no artifact holds it, repeat in one line the advice of section 3 for the item.
 - After the answer, yes or no, end the reply with the next-step advice:
   - Say that from now on the change uses the stock skills: `/opsx:apply` and `/opsx:archive`.
   - If `design.md` has `### Decision` entries, warn: stock `/opsx:archive` does not turn them into ADRs.
   - If `design.md` has `### Decision` entries, say: to keep them as ADRs, copy them to `openspec/adr/` before the archive. `openspec-lite-archive` can do this copy: run it before `/opsx:archive`.
-- After the answer, write only the lines that step 5.4 gives. Do not repeat another item of the summary of section 3, for example the review advice or the open questions.
+- After the answer, write only the lines that step 5.4 gives. Do not repeat another item of the summary of section 3, for example the review advice.
 - Upgrade ends here.
 
 ## 3. End
