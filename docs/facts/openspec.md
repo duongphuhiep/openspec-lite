@@ -347,6 +347,7 @@ const tracksFile = applyConfig?.tracks ?? null;
 - If a requirement has no prose text, and its only SHALL sentence is inside a fenced block, `openspec validate` fails with `ADDED "<name>" is missing requirement text`.
 - If a requirement has prose text with no SHALL and no MUST, and its only SHALL sentence is inside a fenced block, `openspec validate` gives only the warning `should contain SHALL or MUST`, and exits with code 0. `openspec validate --strict` fails.
 - With a SHALL sentence in prose before the block, the same delta passes `openspec validate`.
+- The 500-character check of a requirement description does not count the text inside a fenced block. A requirement with a 40-line fenced block passes `openspec validate --strict` (source: a probe with `openspec validate --strict`, 1.14.2, 2026-12-20).
 - A `#### <title>` heading that is not `#### Scenario:`, for example `#### Retry loop`, before the fence of a requirement passes `openspec validate --strict`. But `openspec show <change> --json --deltas-only` lists the heading as a scenario named `Retry loop`, with the fence as its `rawText`. So OpenSpec reads each `####` heading under a requirement as a scenario (source: a probe with `openspec validate --strict` and `openspec show --json --deltas-only`, 1.14.2, 2026-12-20).
 
 **Archive folder name**:

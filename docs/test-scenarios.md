@@ -739,7 +739,7 @@ Common start state for 23a and 23b:
 **Expected**:
 
 - The agent does not ask the project type question, because `README.md` names the tech stack (D360).
-- The summary names TypeScript as the main language and `README.md` as its source, and says how to remove the pseudo-code comment (D360).
+- The summary names TypeScript as the main language and `README.md` as its source, and tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code (D360).
 - `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
 - The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
 - If more than one item uses the block, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that uses the block names the heading. If one item uses the block, the block is in that item, on the lines under the bullet (D360).
@@ -760,22 +760,22 @@ Common start state for 23a and 23b:
 
 **Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does each retry log a line, and with which fields? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
 
-- The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision. (D361).
+- The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision (D361).
 - If the decision contradicts the block of `#### Retry loop`, the end summary names `Retry loop`, and tells the user to update the block in `plan.md` (D360).
 - A new block holds no step that the decision text does not state (D360).
 - The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
 
-**Variant 24e**: the main language is not sure. After the setup, add `README.md` that says "A Go server and a TypeScript web client.", add `server/main.go` and `web/app.ts`, and commit. Ask: "openspec-lite-propose: add a health check endpoint that the web client polls every 10 s." When the agent asks the project type question, answer: "Yes, a coding project." When the agent asks for the main language, answer: "Go." Answer no to "Do you want a tasks preview?". Expected:
+**Variant 24e**: the main language is not sure. After the setup, add `README.md` that says "A Go server and a TypeScript web client.", add `server/main.go` and `web/app.ts`, and commit. Ask: "openspec-lite-propose: add a health check endpoint that the web client polls every 10 s." If the agent asks the Level 1 question, answer no. When the agent asks the project type question, answer: "Yes, a coding project." When the agent asks for the main language, answer: "Go." Answer no to "Do you want a tasks preview?". Expected:
 
 - The end question list asks the project type question first, because `README.md` names 2 languages and no main language (D360).
 - After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
-- After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and says how to remove the comment (D360, D361).
+- After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code (D360, D361).
 
 **Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". If upgrade asks a question before the prune question, answer yes to each planned requirement, in one reply. At the prune question, answer yes. Then run `openspec-lite-archive`. If archive lists 🤖 lines of `specs/` or `design.md`, remove each 🤖 by hand, answer "I removed the marks.", and run `openspec-lite-archive` again. Answer yes to the archive question. Expected:
 
 - `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
 - Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block without its heading, after its SHALL sentence in prose, and before its first `#### Scenario:`.
-- No promoted text says "See Retry loop." (D362).
+- No requirement, no ADR, and no `### Decision` entry of `design.md` says "See Retry loop.". The retry constraint in `## Context` of `design.md` keeps the sentence (D362).
 - On the guard path, the ADR of the fixed wait list holds the block in `## Decision` (D362).
 
 ## Running the Scenarios Headless

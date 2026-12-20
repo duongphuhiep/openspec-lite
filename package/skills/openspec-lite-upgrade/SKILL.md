@@ -48,7 +48,7 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 - Skip a bullet of this rule about a file that this skill does not write.
 - A shared pseudo-code block is a pseudo-code block under a `#### <title>` heading. A shared pseudo-code block is in `### How it works` of `## Background` of `plan.md`, in an item of `plan.md`, or in `## Context` of `design.md`.
 - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block.
-- When you write a requirement, an ADR, or a section of `design.md` from an item that holds or uses a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
+- When you write a requirement, an ADR, or a section of `design.md` from an item that holds or uses a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section, except as the `## Context` bullet of this rule says.
 - An item is a `plan.md` item, or a `### Decision` entry of `design.md`.
 - Copy the block unchanged. Replace only the `plan.md` IDs in the block, as the ID rule says.
 - In a pseudo-code block, replace a token only when the token refers to an item of `plan.md`. A symbol of the pseudo-code that has the form of an ID, for example `F1` for a keyboard key, stays unchanged.
@@ -62,9 +62,10 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 - Copy a shared pseudo-code block into each requirement, each ADR, and each `### Decision` entry of `design.md` of an item that uses the block.
 - In a requirement, copy a shared pseudo-code block without its `#### <title>` heading. OpenSpec reads each `####` heading under a requirement as a scenario.
 - In `design.md`, also copy each shared pseudo-code block once into `## Context`, with its `#### <title>` heading.
-- Outside the guard path of archive, if no requirement and no ADR holds a copy of a shared pseudo-code block, name the heading of the block in the summary, as a block that no draft holds.
+- Outside the guard path of archive, if no requirement and no ADR, also of an earlier run, holds a copy of a shared pseudo-code block, name the heading of the block in the summary, as a block that no draft holds.
 - On the guard path of archive, and in upgrade, name no shared pseudo-code block as a block that no draft holds. `design.md` holds each shared pseudo-code block in `## Context`.
 - Do not copy a pseudo-code block into `proposal.md`.
+- The pseudo-code block rule wins over the "Avoid in specs" list and the 500-character advice of the CLI instruction. `openspec validate` does not count the text inside a fenced block.
 - In `tasks.md`, put the block of an open question on the lines under the task of the question, indented by 2 spaces.
 - A copied pseudo-code block is not an inferred item, and gets no 🤖.
 

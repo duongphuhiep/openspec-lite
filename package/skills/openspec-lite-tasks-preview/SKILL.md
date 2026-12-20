@@ -175,7 +175,8 @@ Do these checks in order.
   3. Tell the user to make the requested edit in `plan.md` and to run this skill again.
   4. If the requested edit answers an open question, name the question with its ID, and tell the user to remove the question in the same edit of `plan.md`.
   5. If the item of the requested edit uses a shared pseudo-code block, name the heading of the block, and tell the user to update the block in the same edit of `plan.md`.
-  6. End your turn.
+  6. If the requested edit changes a shared pseudo-code block, name each item that uses the block, and tell the user to update those items in the same edit of `plan.md`.
+  7. End your turn.
 - A new constraint in a reply follows the answer rule.
 - If a reply after step 8 changes no item of `plan.md`, answer the reply. Do not run step 8 again.
 - If the user replies after step 8, the reply changes an item of `plan.md`, and the reply does not ask to change Goal, Background, Non-Goals, or Constraints, do these actions in order:

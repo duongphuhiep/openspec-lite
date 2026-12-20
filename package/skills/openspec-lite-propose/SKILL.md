@@ -235,6 +235,7 @@ Do these checks in order. When the checks are done, go to section 3.
 5. Fill `plan.md`:
    - Input: the request, the answers of the user, the outcomes that stay in this change, and the list of open points of section 1.
    - Output: `openspec/changes/<name>/plan.md`.
+   - Propose can edit each section of `plan.md`, also `## Background`.
    - Before you fill `plan.md`, find the project type with the project type rule.
    - If the project type rule gives a coding project, add the pseudo-code comment on the line after the ID comment of `plan.md`.
    - If the project type rule gives "not a coding project" or "not sure", add no pseudo-code comment. If the result is "not sure", section 4 asks the project type question.

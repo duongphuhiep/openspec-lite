@@ -175,6 +175,7 @@ openspec-lite-upgrade, at any time ──> proposal.md, specs/, design.md, tasks
 | Sections and guidance comments of `plan.md` | `assets/plan-lite/templates/plan.md` |
 | Project type rule, pseudo-code comment (D360, D361) | `openspec-lite-propose/SKILL.md` |
 | Pseudo-code rule for each item of `plan.md` (D360, D361) | Shared block of `openspec-lite-propose/SKILL.md`, `openspec-lite-tasks-preview/SKILL.md`, and `apply.instruction` in `assets/plan-lite/schema.yaml` |
+| Pseudo-code edits of apply in `## Background` and in the items of the user (D364) | General rules of `apply.instruction` in `assets/plan-lite/schema.yaml` |
 | Pseudo-code block rule at promotion (D362) | Shared block of `openspec-lite-archive/SKILL.md` and `openspec-lite-upgrade/SKILL.md` |
 | Sections that the plan hash covers | `assets/plan-lite/plan-hash.mjs` |
 | Compatible OpenSpec versions | `openspec-version` in `schema.yaml`, read by `openspec-version.mjs` (D48) |

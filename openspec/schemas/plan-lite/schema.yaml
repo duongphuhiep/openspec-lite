@@ -44,7 +44,8 @@ apply:
     - When you change a behavior, follow the test rule.
     - When you add an item to plan.md, or write another file or a commit message, follow the ID rule.
     - When you add or rewrite an item of plan.md, follow the pseudo-code rule.
-    - For the pseudo-code rule, `## Background` is a section that you can edit only when this run also edits `## Goal`, `## Non-Goals`, or `## Constraints` on the request that starts the run or on a reply of the user. An edit of `## Background` alone makes the preview stale for a change of form only.
+    - For the pseudo-code rule, `## Background` is a section that you can edit only in 2 cases: this run also edits `## Goal`, `## Non-Goals`, or `## Constraints` on the request that starts the run or on a reply of the user, or the user tells you to change `## Background` or a block in it. An edit of `## Background` alone makes the preview stale for a change of form only.
+    - For the pseudo-code rule, an existing item of `## Goal`, `## Non-Goals`, or `## Constraints` is an item that you can edit only when the request that starts the run or a reply of the user changes that item.
 
     ## Failure rule
 
