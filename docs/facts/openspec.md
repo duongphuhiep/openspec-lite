@@ -377,3 +377,4 @@ const tracksFile = applyConfig?.tracks ?? null;
 - `openspec validate --specs --json` with no spec prints `"items": []` and `summary.totals.items: 0`, and exits with code 0.
 - With one valid spec and one spec that holds only `# broken`, `openspec validate --specs --json` exits with code 1. It still prints the full JSON on stdout, with `summary.totals` = `{"items": 2, "passed": 1, "failed": 1}`.
 - With only one spec, which holds only `# broken`, `openspec validate --specs --json` exits with code 1.
+- In a folder with no OpenSpec root, `openspec validate --specs --json --no-interactive` exits with code 1. Its JSON has no `summary`, only `{"status": [{"severity": "error", "code": "no_openspec_root", "message": "No OpenSpec root found from the current directory.", ...}]}`. Source: scenario 4d run on 1.14.2, 2026-12-20, read with `exit-code.mjs` in an empty folder.

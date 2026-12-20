@@ -38,7 +38,7 @@ for (const [title, skills] of Object.entries(shared)) {
   });
 }
 
-for (const [title, skill] of [["Failure rule", "apply"], ["Reply order rule", "apply"], ["Pseudo-code rule", "propose"], ["Contradiction rule", "propose"], ["Quoted text rule", "apply"]]) {
+for (const [title, skill] of [["Failure rule", "apply"], ["Reply order rule", "apply"], ["Pseudo-code rule", "propose"], ["Contradiction rule", "propose"], ["Quoted text rule", "apply"], ["Ask rule: ask an open question", "tasks-preview"]]) {
   test(`apply.instruction holds the same ${title.toLowerCase()} as the skills`, () => {
     const yaml = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-schema/assets/plan-lite/schema.yaml", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
     const instr = yaml.split("  instruction: |\n")[1].replace(/^    /gm, "");

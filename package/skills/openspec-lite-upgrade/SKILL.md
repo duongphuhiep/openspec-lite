@@ -38,7 +38,7 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 - Do not mark an item of `tasks.md` with 🤖.
 - When you run `openspec instructions`, follow the instructions rule.
 - If an artifact already exists from an earlier run, follow the resume rule.
-- In the question turn of step 2, edit `plan.md` only to add the "(kept open by the user)" marker, when the user keeps a question open.
+- In the question turn of step 2, edit `plan.md` only to add the "(kept open by the user)" marker, when the user keeps a question open, and to write the recommendation of the ask rule in an open question.
 - A closed question stays in `plan.md` until the prune of step 5.
 
 ### Pseudo-code block rule

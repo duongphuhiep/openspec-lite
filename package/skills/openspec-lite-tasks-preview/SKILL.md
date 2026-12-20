@@ -395,6 +395,12 @@ When the checks are done, go to step 6.
 - Give no recommendation when the answer is a fact that only the user knows. Say why you give no recommendation.
 - If the answer depends on an intent of the user and also on a fact that only the user knows, give your recommended answer for the intent, and name the fact that you need.
 - If the answer can change an outcome that the Goal states, quote that outcome of the Goal in the question, and say that the answer can change the Goal.
+- If you give a recommended answer, also write the recommendation in the open question in `## Open Questions` of `plan.md`, after the question text: "Recommended: <answer>, because <reason>."
+- If the question has more than one option, the reason says why the recommended option is better than the other options.
+- Keep the reason to one short sentence. The question and the recommended answer are the main content, not the reason.
+- If the question ends with a marker, for example "(kept open by the user)", write the recommendation before the marker.
+- If the open question in `plan.md` already has a recommendation, give the same recommendation.
+- If a new fact or a new reason changes the recommendation, replace the recommendation in `plan.md`. In the reply, say in one line what changed the recommendation.
 
 ### Answer rule: record a reply of the user
 
