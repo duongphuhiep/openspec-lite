@@ -341,6 +341,11 @@ const tracksFile = applyConfig?.tracks ?? null;
 - A fenced block, for example ` ```go-pseudo-code `, after the SHALL sentence and before the first `#### Scenario:` of a requirement, passes `openspec validate`.
 - `openspec archive --yes` copies the block unchanged into `openspec/specs/<capability>/spec.md`.
 
+**SHALL sentence inside a fenced block** (source: a probe with `openspec validate` in a temp repo, 1.14.2, 2026-12-20):
+
+- The parser reads no text inside a fenced block. A `## ` line or a `#### Scenario:` line inside the fence is not a heading.
+- If the only SHALL sentence of a requirement is inside a fenced block, `openspec validate` fails. With a SHALL sentence in prose before the block, the same delta passes.
+
 **Archive folder name**:
 
 - The name uses the local date, not the UTC date. `formatLocalDate()` uses `getFullYear()`, `getMonth()`, and `getDate()`. A run that crosses local midnight archives to the next date.

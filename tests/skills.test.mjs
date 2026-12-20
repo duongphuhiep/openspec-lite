@@ -24,6 +24,7 @@ const shared = {
   "Leftover plan.md questions": ["apply", "archive", "tasks-preview", "upgrade"],
   "Reply order rule": ["apply", "archive", "tasks-preview", "upgrade", "propose", "schema"],
   "Pseudo-code block rule": ["archive", "upgrade"],
+  "Pseudo-code rule": ["propose", "tasks-preview"],
 };
 
 for (const [title, skills] of Object.entries(shared)) {
@@ -35,12 +36,12 @@ for (const [title, skills] of Object.entries(shared)) {
   });
 }
 
-for (const title of ["Failure rule", "Reply order rule"]) {
+for (const [title, skill] of [["Failure rule", "apply"], ["Reply order rule", "apply"], ["Pseudo-code rule", "propose"]]) {
   test(`apply.instruction holds the same ${title.toLowerCase()} as the skills`, () => {
     const yaml = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-schema/assets/plan-lite/schema.yaml", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
     const instr = yaml.split("  instruction: |\n")[1].replace(/^    /gm, "");
     const rule = block(instr.replace(/^## /gm, "### "), title);
     assert.ok(rule, `apply.instruction has no ${title.toLowerCase()}`);
-    assert.equal(rule, block(read("apply"), title));
+    assert.equal(rule, block(read(skill), title));
   });
 }

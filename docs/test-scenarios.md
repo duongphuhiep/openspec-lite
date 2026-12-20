@@ -1,6 +1,6 @@
 # Test Scenarios
 
-Run scenarios 1–9 and 11–23 by hand before each release tag (D69). Number 10 is not used. The `apm-install` CI workflow does the real APM install from the tag (D130). The automated tests (`node --test`) cover the scripts and the schema. These scenarios cover the skills, which only an agent can run.
+Run scenarios 1–9 and 11–24 by hand before each release tag (D69). Number 10 is not used. The `apm-install` CI workflow does the real APM install from the tag (D130). The automated tests (`node --test`) cover the scripts and the schema. These scenarios cover the skills, which only an agent can run.
 
 Setup for each scenario, unless it says otherwise:
 
@@ -15,6 +15,7 @@ Setup for each scenario, unless it says otherwise:
 - `after-preview`: the same change after a tasks preview, with three open questions and a current `tasks-preview.md`.
 - `rate-limit`: a small API server (`src/server.js`, `package.json`) and the change `add-rate-limit`, for scenario 4b.
 - `finished-rate-limit`: `src/rateLimit.js` and the finished change `add-rate-limit`, for scenarios 5, 6, 13a, and 13b. The limiter runs after the auth middleware, rejects a request with no API key with 401, and deletes the expired windows (D284).
+- `finished-upload-retry`: `README.md`, `src/upload.ts` with the retry, and the finished change `retry-upload`, for variant 24c. Its `plan.md` has the pseudo-code comment for TypeScript, a `typescript-pseudo-code` block under `### How it works` → `#### Retry loop`, and the constraint C1 and the decision D1, which name the block.
 - `interrupted-upgrade`: the same change with a fresh preview, after an upgrade stopped right after it wrote `proposal.md`, for scenario 7 step 3.
 - `after-upgrade`: the same change after an upgrade (scenario 7), with no `plan.md`. Its delta holds the 🤖 scenario "Table is empty". `tests/fixtures/scenarios/kept-plan.md` is the `plan.md` that an upgrade keeps when an open question has no slot.
 
@@ -729,7 +730,7 @@ Common start state for 23a and 23b:
 
 **Steps**:
 
-1. Start a new repo with `README.md` that says "A TypeScript upload client for Node 20." Add `src/upload.ts` with an `upload(file)` function, and commit.
+1. After the setup, add `README.md` that says "A TypeScript upload client for Node 20." Add `src/upload.ts` with an `upload(file)` function, and commit.
 2. Ask: "openspec-lite-propose: retry a failed upload 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. Keep the public API of `upload` the same."
 3. Answer no to "Do you want a tasks preview?".
 
@@ -737,21 +738,26 @@ Common start state for 23a and 23b:
 
 - The agent does not ask the project type question, because `README.md` names the tech stack (D360).
 - `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
-- The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the 3 attempts, the 3 waits, and the stop on a 4xx error.
-- If the block illustrates more than one item, the block is in `### How it works` under `## Background`. If the block illustrates one item, the block is in that item (D360).
+- The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
+- If the block illustrates more than one item, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that the block illustrates names the heading. If the block illustrates one item, the block is in that item (D360).
 - "Keep the public API of `upload` the same" is a constraint in prose, with no block, because the constraint has no steps, no branch, and no data shape (D360).
 - `plan.md` has no `- [ ]` checkbox, and the agent writes no code in `src/`.
 
 **Variant 24b**: a repo that holds only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
 
-- The agent asks no project type question, or asks the project type question once in the end list. Both pass.
+- The agent asks no project type question, because the file list gives "not a coding project" (D360).
 - `plan.md` has no pseudo-code comment and no pseudo-code block (D360).
 
-**Variant 24c**: archive keeps a block. Start from the end state of scenario 24. Add the code, so that the tests pass and the done check passes, and commit. Run `openspec-lite-archive`. Expected:
+**Variant 24c**: archive keeps a block. Start from the fixture `finished-upload-retry`. Run `openspec-lite-archive`. Expected:
 
-- The requirement for the retry keeps the ` ```typescript-pseudo-code ` block unchanged, after its SHALL sentence and before its first `#### Scenario:` (D362).
+- The requirement for the retry keeps the ` ```typescript-pseudo-code ` block of `#### Retry loop` unchanged, after its SHALL sentence in prose and before its first `#### Scenario:` (D362).
 - `openspec validate` passes, and the main spec after the archive holds the block.
-- If an ADR holds a decision with a block, the block is in the `## Decision` of the ADR. No block holds a `plan.md` ID (D362).
+- If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
+
+**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, delete D1 from `plan.md`, and commit. Ask: "openspec-lite-tasks-preview". Expected:
+
+- The agent does not ask the project type question, and does not change the pseudo-code comment (D361).
+- If the preview records a decision about the retry steps, the decision uses a ` ```typescript-pseudo-code ` block or names the heading `Retry loop`. The agent writes no code in `src/`.
 
 ## Running the Scenarios Headless
 

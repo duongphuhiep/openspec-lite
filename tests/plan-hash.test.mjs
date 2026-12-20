@@ -126,9 +126,11 @@ test("the pseudo-code comment of propose and a block change in How it works beha
   const propose = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-propose/SKILL.md", import.meta.url)), "utf8");
   const comment = propose.match(/^ *(<!-- Pseudo-code: .*-->)$/m)?.[1].replace(/<language>/g, "Go").replace(/<tag>/g, "go");
   assert.ok(comment, "propose has no pseudo-code comment");
-  const ref = hash(baseWithBackground).stdout;
-  assert.equal(hash(comment + "\n\n" + baseWithBackground).stdout, ref, "the comment before the first heading");
-  const withBlock = (body) => baseWithBackground.replace("Scope: A, B\n", "Scope: A, B\n\n### How it works\n\n```go-pseudo-code\n" + body + "\n```\n");
+  const template = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-schema/assets/plan-lite/templates/plan.md", import.meta.url)), "utf8");
+  const [idComment, ...rest] = template.split("\n");
+  assert.match(idComment, /^<!-- Each C, OQ, F, and D ID .*-->$/, "line 1 of the template is the ID comment");
+  assert.equal(hash([idComment, comment, ...rest].join("\n")).stdout, hash(template).stdout, "the comment on the line after the ID comment");
+  const withBlock = (body) => baseWithBackground.replace("Scope: A, B\n", "Scope: A, B\n\n### How it works\n\n#### Retry loop\n\n```go-pseudo-code\n" + body + "\n```\n");
   const a = hash(withBlock("if err != nil { panic(err) }"));
   assert.equal(a.status, 0, a.stderr);
   assert.notEqual(a.stdout, hash(withBlock("if err != nil { return err }")).stdout, "an edit in the block makes the preview stale");

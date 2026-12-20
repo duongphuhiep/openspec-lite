@@ -1,5 +1,5 @@
 name: plan-lite
-version: 9
+version: 10
 openspec-version: ">=1.9.0 <2.0.0"
 description: Lightweight plan — goal, constraints, facts, decisions. No tasks. Upgradeable to spec-driven.
 artifacts:
@@ -43,6 +43,7 @@ apply:
     - When you need the exit code of a command, use the exit-code rule.
     - When you change a behavior, follow the test rule.
     - When you add an item to plan.md, or write another file or a commit message, follow the ID rule.
+    - When you add or rewrite an item of plan.md, follow the pseudo-code rule.
 
     ## Failure rule
 
@@ -406,6 +407,27 @@ apply:
     - If the change replaces an old behavior, the test must also fail on the old behavior.
     - A manual run is not a test. Write the test in a file that the test command of the repo runs.
     - If the repo has no test setup, add the smallest test setup that needs no new dependency, for example `node:test` for JavaScript.
+
+    ## Pseudo-code rule
+
+    - The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
+    - The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
+    - Follow the pseudo-code rule only when `plan.md` has the pseudo-code comment.
+    - If `plan.md` has no pseudo-code comment, write no pseudo-code in `plan.md`.
+    - The main language is the language that the pseudo-code comment names. Do not find the language again.
+    - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
+    - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
+    - Use pseudo-code for an algorithm, the steps of a process, or data.
+    - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
+    - A pseudo-code block can replace a schema drawing, or complement the drawing.
+    - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
+    - Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
+    - Use symbol names that express the idea. The names can differ from the names in the real code.
+    - Do not use a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`) in a block.
+    - If only one item uses a block, put the block in that item, after the text of the item.
+    - If one block illustrates more than one item, put the block in a `### How it works` subsection of `## Background`, under a `#### <title>` heading.
+    - In each item that a block of `### How it works` illustrates, name the `#### <title>` heading of the block, for example "See How it works: Retry loop."
+    - The pseudo-code block rule of archive and upgrade copies a block of `### How it works` only into the items that name the heading of the block.
 
     ## ID rule
 

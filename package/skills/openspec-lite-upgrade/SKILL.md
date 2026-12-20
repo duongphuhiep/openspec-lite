@@ -34,7 +34,7 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 - If the user asks for an upgrade, do the upgrade. Do not ask for the reason of the upgrade.
 - When you write `proposal.md`, `specs/`, `design.md`, or `tasks.md`, follow the ID rule.
 - When you write `proposal.md`, `specs/`, or `design.md`, mark each inferred item with the inferred-item rule.
-- When you write `specs/` or `design.md` from a `plan.md` item that holds a pseudo-code block, follow the pseudo-code block rule.
+- When you write `proposal.md`, `specs/`, `design.md`, or `tasks.md` from a `plan.md` item that holds a pseudo-code block, follow the pseudo-code block rule.
 - Do not mark an item of `tasks.md` with 🤖.
 - When you run `openspec instructions`, follow the instructions rule.
 - If an artifact already exists from an earlier run, follow the resume rule.
@@ -43,16 +43,24 @@ Upgrade a plan-lite change to spec-driven. The schema switch comes after step 2 
 
 ### Pseudo-code block rule
 
-- A pseudo-code block is a fenced block of `plan.md` with a tag that ends with `-pseudo-code`, for example ` ```go-pseudo-code `.
-- When you write a requirement, an ADR, or a section of `design.md` from a `plan.md` item that holds a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
+- A pseudo-code block is a fenced block with a tag that ends with `-pseudo-code`, for example ` ```go-pseudo-code `.
+- A pseudo-code block can be in `plan.md`, or in a `### Decision` entry of `design.md` that an upgrade wrote.
+- Skip a bullet of this rule about a file that this skill does not write.
+- When you write a requirement, an ADR, or a section of `design.md` from a `plan.md` item or a `design.md` decision that holds a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
 - Copy the block unchanged. Replace only the `plan.md` IDs in the block, as the ID rule says.
+- In a pseudo-code block, replace a token only when the token refers to an item of `plan.md`. A symbol of the pseudo-code that has the form of an ID, for example `F1` for a key, stays unchanged.
 - Do not turn a pseudo-code block into prose. A user who does not want a block removes the block from `plan.md` first.
+- In a requirement, write the SHALL sentence in prose. The block does not replace the SHALL sentence, because `openspec validate` reads no text inside a fenced block.
 - In a requirement, put the block after the SHALL sentence, and before the first `#### Scenario:`. OpenSpec 1.14.2 validates this form, and `openspec archive` copies the block unchanged into the main spec.
 - In an ADR, put the block in `## Context` for a fact, and in `## Decision` for a decision.
 - In `design.md`, put the block in the section where the item goes.
-- A block in the `### How it works` subsection of `## Background` illustrates more than one item.
-- In a requirement or an ADR, copy a block of `### How it works` into each requirement and each ADR of an item that the block illustrates.
-- In `design.md`, copy a block of `### How it works` once, into `## Context`.
+- A block in the `### How it works` subsection of `## Background` illustrates more than one item. Each block of `### How it works` has a `#### <title>` heading.
+- An item illustrated by a block of `### How it works` names the `#### <title>` heading of the block.
+- In a requirement or an ADR, copy a block of `### How it works` into each requirement and each ADR of an item that names the heading of the block.
+- If no promoted item names the heading of a block of `### How it works`, copy the block into no requirement and no ADR.
+- In `design.md`, copy each block of `### How it works` once, into `## Context`, with its heading.
+- Do not copy a pseudo-code block into `proposal.md`. A block of `### How it works` goes to `## Context` of `design.md`.
+- In `tasks.md`, put the block of an open question on the lines under the task of the question, indented by 2 spaces.
 - A copied pseudo-code block is not an inferred item, and gets no 🤖.
 
 ### Failure rule
@@ -197,7 +205,7 @@ Do these checks in order.
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
-   Shipped schema version: 9
+   Shipped schema version: 10
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.

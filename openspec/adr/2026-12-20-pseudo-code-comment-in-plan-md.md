@@ -1,4 +1,4 @@
-# The pseudo-code rule lives in a comment of each plan.md
+# The pseudo-code rule lives in a comment of each plan.md of a coding project
 
 Status: Accepted
 Change: pseudo-code-in-plan-md

@@ -5,7 +5,7 @@ description: Generate or regenerate tasks-preview.md for a plan-lite change. It 
 
 # openspec-lite-tasks-preview
 
-Write `tasks-preview.md` for a plan-lite change. Record what you learn in `plan.md`. Do not write code.
+Write `tasks-preview.md` for a plan-lite change. Record what you learn in `plan.md`. Do not write code. A pseudo-code block in `plan.md` is not code, as the pseudo-code rule says.
 
 How to read this skill:
 
@@ -115,7 +115,7 @@ Do these checks in order.
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
-   Shipped schema version: 9
+   Shipped schema version: 10
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.
@@ -166,6 +166,7 @@ Do these checks in order.
 - When an action fails, follow the failure rule.
 - When you write a reply to the user, follow the reply order rule.
 - When you add an item to `plan.md`, give the item an ID with the ID rule.
+- When you add or rewrite an item of `plan.md`, follow the pseudo-code rule.
 - A reply that adds an outcome to the Goal, or changes an outcome that the Goal states, asks to change the existing text of the Goal.
 - A part adds an outcome only when the part asks for a result that no outcome of the Goal needs. Work that an outcome of the Goal needs is work for that outcome, not a new outcome.
 - If a reply asks to change the existing text of Goal, Background, Non-Goals, or Constraints, do these actions in order:
@@ -510,6 +511,27 @@ When the checks are done, go to step 6.
 - Read the last line of the output: `exit: <code>`.
 - If the last line is `exit: not run (...)`, or has no `exit:`, the command did not run. Follow the failure rule.
 - Do not add `echo $?`.
+
+### Pseudo-code rule
+
+- The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
+- The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
+- Follow the pseudo-code rule only when `plan.md` has the pseudo-code comment.
+- If `plan.md` has no pseudo-code comment, write no pseudo-code in `plan.md`.
+- The main language is the language that the pseudo-code comment names. Do not find the language again.
+- A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
+- When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
+- Use pseudo-code for an algorithm, the steps of a process, or data.
+- Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
+- A pseudo-code block can replace a schema drawing, or complement the drawing.
+- Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
+- Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
+- Use symbol names that express the idea. The names can differ from the names in the real code.
+- Do not use a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`) in a block.
+- If only one item uses a block, put the block in that item, after the text of the item.
+- If one block illustrates more than one item, put the block in a `### How it works` subsection of `## Background`, under a `#### <title>` heading.
+- In each item that a block of `### How it works` illustrates, name the `#### <title>` heading of the block, for example "See How it works: Retry loop."
+- The pseudo-code block rule of archive and upgrade copies a block of `### How it works` only into the items that name the heading of the block.
 
 ### ID rule
 

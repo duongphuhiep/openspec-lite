@@ -26,8 +26,7 @@ How to read this skill:
 - When you record a fact, follow the fact rule.
 - When you record a decision, follow the decision rule.
 - When you add an item to `plan.md`, give the item an ID with the ID rule.
-- If `plan.md` has the pseudo-code comment, write each item with the pseudo-code rule.
-- A pseudo-code block in `plan.md` is not code. The rule "Do not write code" does not apply to a pseudo-code block.
+- When you add or rewrite an item of `plan.md`, follow the pseudo-code rule.
 
 ### Failure rule
 
@@ -168,7 +167,7 @@ Do these checks in order. When the checks are done, go to section 3.
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
-   Shipped schema version: 9
+   Shipped schema version: 10
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.
@@ -331,39 +330,50 @@ Do these checks in order. When the checks are done, go to section 3.
 - Input: `CLAUDE.md`, `README.md`, and the project docs of the repo, and the file list of the repo.
 - Output: one of three results: a coding project with its main language, "not a coding project", or "not sure".
 - Search `CLAUDE.md`, `README.md`, and the project docs for the tech stack of the project.
-- If the docs name a tech stack with a programming language, the result is a coding project. The main language is the language of that tech stack.
+- If the docs name exactly one main programming language, the result is a coding project. The main language is that language.
+- If the docs name more than one programming language, and name no main language, the result is "not sure".
 - If the docs name no tech stack, guess the result from the file list.
 - If the repo holds mainly `.md`, `.html`, and `.json` files, the result is "not a coding project".
 - If the repo holds mainly the source files of one programming language, the result is a coding project. The main language is that language.
 - If you are not sure of the project type, or not sure of the main language, the result is "not sure".
 - The project type question is: "Is this repo a coding project, and which programming language is its main language?"
 - The project type question is a step question of the answer rule.
-- If the user answers that the repo is a coding project, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite each item of `plan.md` where pseudo-code fits, with the pseudo-code rule.
+- If the user answers that the repo is a coding project with one main language, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite each item of `plan.md` where pseudo-code fits, with the pseudo-code rule.
 - If the user answers that the repo is not a coding project, add no pseudo-code comment, and write no pseudo-code.
+- If the user answers that the repo is a coding project, but names no language, or names more than one language and no main language, ask for the main language. Add no pseudo-code comment before the user names one main language.
+- If the user gives no answer to the project type question, add no pseudo-code comment. Do not ask the project type question again in this session.
 
 ### Pseudo-code comment
 
-- The pseudo-code comment is a guidance comment of `plan.md`. The other skills read the comment, and follow it when they edit `plan.md`.
+- The pseudo-code comment is a guidance comment of `plan.md`. Propose, the tasks preview, and apply follow the comment with the pseudo-code rule when they edit `plan.md`.
 - `<language>` is the main language of the project.
-- `<tag>` is the lowercase name of the main language, with no space and no symbol, for example `go`, `typescript`, or `csharp` for C#.
+- `<tag>` is the lowercase name of the main language. Write `#` as `sharp` and `+` as `p`. Remove each space and each other symbol. For example, write `go` for Go, `typescript` for TypeScript, `csharp` for C#, and `cpp` for C++.
 - Write the pseudo-code comment in this exact form:
 
   ```markdown
-  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If one block illustrates more than one item, put the block in "### How it works" under "## Background". Write no pseudo-code where prose is better. -->
+  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If one block illustrates more than one item, put the block in "### How it works" under "## Background", under a "#### <title>" heading, and name the heading in each item. Write no pseudo-code where prose is better. -->
   ```
 
 ### Pseudo-code rule
 
+- The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
+- The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
 - Follow the pseudo-code rule only when `plan.md` has the pseudo-code comment.
-- Write a constraint, a decision, an open question, or the background with pseudo-code where pseudo-code explains the item better than prose.
+- If `plan.md` has no pseudo-code comment, write no pseudo-code in `plan.md`.
+- The main language is the language that the pseudo-code comment names. Do not find the language again.
+- A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
+- When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
 - Use pseudo-code for an algorithm, the steps of a process, or data.
 - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
 - A pseudo-code block can replace a schema drawing, or complement the drawing.
 - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
-- Tag each block in Markdown with ` ```<tag>-pseudo-code `.
+- Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
 - Use symbol names that express the idea. The names can differ from the names in the real code.
-- If one block illustrates more than one item, put the block in a `### How it works` subsection of `## Background`. Each item can refer to the block.
+- Do not use a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`) in a block.
 - If only one item uses a block, put the block in that item, after the text of the item.
+- If one block illustrates more than one item, put the block in a `### How it works` subsection of `## Background`, under a `#### <title>` heading.
+- In each item that a block of `### How it works` illustrates, name the `#### <title>` heading of the block, for example "See How it works: Retry loop."
+- The pseudo-code block rule of archive and upgrade copies a block of `### How it works` only into the items that name the heading of the block.
 
 ### Moved-out outcome rule
 
