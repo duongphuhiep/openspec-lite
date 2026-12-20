@@ -771,7 +771,7 @@ Common start state for 23a and 23b:
 - After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
 - After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and says how to remove the comment (D360, D361).
 
-**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". Answer "None" to the question if the change has a requirement other than the planned ones. Answer yes to each planned requirement that upgrade asks about, in the same reply. At the prune question, answer yes. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
+**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". If upgrade asks a question before the prune question, answer yes to each planned requirement, in one reply. At the prune question, answer yes. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
 
 - `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
 - Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block without its heading, after its SHALL sentence in prose, and before its first `#### Scenario:`.

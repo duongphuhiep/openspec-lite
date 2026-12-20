@@ -17,7 +17,7 @@ Retry a failed upload of `upload(file)` in `src/upload.ts`.
 for retry in 0..3:
   try { return await send(file) }
   catch error:
-    if error is a 4xx HttpError: throw error   // the client must fix the request
+    if error is a 4xx HttpError: throw error
     if retry == 3: throw error                 // 1 first call and at most 3 retries
     await sleep(waits[retry])                  // waits = [1 s, 2 s, 4 s]
 ```
@@ -27,7 +27,7 @@ for retry in 0..3:
 
 ## Constraints
 <!-- Limits on the result that a user or a program sees, or what the change must not add, for example from the user, a ticket, or the platform. One item per line, as "- C<n>: <constraint>". A constraint is not a choice. If the result breaks it, the change is not done. A choice of how to meet the goal is a decision. -->
-- C1: Retry a failed upload at most 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. See Retry loop.
+- C1: Retry a failed upload at most 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. The callers of `upload` depend on this retry: the 4th failure is final. See Retry loop.
 - C2: Keep the public API of `upload` the same.
 
 ## Open Questions

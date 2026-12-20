@@ -345,7 +345,9 @@ Do these checks in order. When the checks are done, go to section 3.
 - If the user answers that the repo is not a coding project, add no pseudo-code comment, and write no pseudo-code.
 - If the user answers that the repo is a coding project, but names no language, or names more than one language and no main language, ask for the main language. End your turn, and wait for the answer.
 - Add no pseudo-code comment before the user names one main language. Do not run the tasks preview before the answer to the main language question.
+- If the answer to the main language question names one main language, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite the items as for an answer to the project type question.
 - If the answer to the main language question names no single main language, handle the answer as no answer to the project type question.
+- If you ask the main language question, ask no other question in that reply. Ask the tasks-preview question in the reply after the main language answer.
 - If the user gives no answer to the project type question, add no pseudo-code comment. Do not ask the project type question again in this session.
 
 ### Pseudo-code comment
@@ -367,15 +369,18 @@ Do these checks in order. When the checks are done, go to section 3.
 - A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
 - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
 - A section that you can edit is a section that the rules of this skill let you edit.
+- An item that you can edit is an item in a section that you can edit, and not a decision with no 🤖. You can edit a decision with no 🤖 only when the user tells you to change that decision.
+- "You can edit the block" means that you can edit the section and the item that hold the block.
 - The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
 - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
 - When you change an item that holds a pseudo-code block, keep the block, and update the block to match the item.
-- When you change an item that uses a shared pseudo-code block, and you can edit the section of the block, update the block, so that the block matches each item that uses the block.
-- When you change an item that uses a shared pseudo-code block, and you cannot edit the section of the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
-- If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the section of the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
+- When you change an item that uses a shared pseudo-code block, and you can edit the block, update the block, so that the block matches each item that uses the block.
+- When you change an item that uses a shared pseudo-code block, and you cannot edit the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
+- If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
+- If an item that you add or change contradicts a pseudo-code block that you cannot edit, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
 - Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit. If no such item exists, remove the block with the item.
-- If no item uses a shared pseudo-code block any more, and you can edit the section of the block, remove the block.
-- If no item uses a shared pseudo-code block any more, and you cannot edit the section of the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
+- If no item uses a shared pseudo-code block any more, and you can edit the block, remove the block.
+- If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
 - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
 - The main language is the language that the pseudo-code comment names. Do not find the language again.
 - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
@@ -392,7 +397,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - If you can edit `## Background`, put a shared pseudo-code block in a `### How it works` subsection of `## Background`, under its `#### <title>` heading.
 - If you cannot edit `## Background`, put a shared pseudo-code block in the first item that uses the block and that you can edit, after the text of the item, under its `#### <title>` heading.
 - Name the heading of a shared pseudo-code block only in an item that you can edit.
-- The pseudo-code block rule of archive and upgrade copies a shared pseudo-code block only into the items that use the block.
+- Name the heading in each item that uses a shared pseudo-code block. Archive and upgrade copy the block only into the items that name the heading.
 
 ### Moved-out outcome rule
 
@@ -422,4 +427,4 @@ Do these checks in order. When the checks are done, go to section 3.
    - Then, if the tasks-preview answer is yes, run the `openspec-lite-tasks-preview` skill. Give `<name>` and the OpenSpec root in the prompt of the skill call.
    - If the tasks-preview answer is yes, and you cannot invoke a skill, tell the user to run `openspec-lite-tasks-preview`.
    - If the tasks-preview answer is no, recommend `openspec-lite-apply` as the next step, and end your turn.
-   - If no tasks-preview answer exists, ask the tasks-preview question again.
+   - If no tasks-preview answer exists, and this reply does not ask the main language question, ask the tasks-preview question again.
