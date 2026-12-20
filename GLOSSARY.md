@@ -84,6 +84,14 @@ _Avoid_: Pending item, TODO
 A decision in a plan that an agent wrote, and that records no answer and no instruction of the user. Its heading ends with 🤖. Upgrade keeps the mark in `design.md`, unless the user said yes to a requirement from that decision (D256). A decision with no 🤖 belongs to the user: one that the user wrote, or one that records an answer or an instruction of the user. An agent changes only an agent decision with no question. The user removes the 🤖 to accept it (D181).
 _Avoid_: AI decision, draft decision
 
+**Agent item**:
+An agent decision, or a fact with no 👤. Each other item of a plan is an item of the user: an outcome of the Goal, a Background item, a pseudo-code block, a non-goal, a constraint, a 👤 fact, or a decision with no 🤖. An agent updates an agent item with no question when a new item contradicts it (D366).
+_Avoid_: Agent-owned item
+
+**Contradiction**:
+A new item of a plan contradicts another item when the new item makes a statement of the other item false, or adds a step, a branch, or a value that a pseudo-code block does not show. If the agent finds the new item, and the other item is an item of the user, the agent records an open question that names both items (D366).
+_Avoid_: Inconsistency
+
 **Done check**:
 The three questions at the end of apply and the start of archive: Is each outcome of the Goal met? Is each Constraint met? Is `## Open Questions` empty?
 _Avoid_: Done checklist, definition of done

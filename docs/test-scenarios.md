@@ -758,10 +758,10 @@ Common start state for 23a and 23b:
 - No requirement and no ADR says "See Retry loop." (D362).
 - If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
 
-**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does each retry log a line, and with which fields? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
+**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Each retry logs one line before its wait. Which fields does the line hold? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
 
 - The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision (D361).
-- If the decision contradicts the block of `#### Retry loop`, the end summary names `Retry loop`, and tells the user to update the block in `plan.md` (D360).
+- The log step of the decision is a step that the block of `#### Retry loop` does not show. The agent keeps the block, records the decision, and records an open question that names the decision and `Retry loop`, and asks if the block gets the log step. The end question list asks that open question (D366).
 - A new block holds no step that the decision text does not state (D360).
 - The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
 

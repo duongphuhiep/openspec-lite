@@ -25,6 +25,8 @@ const shared = {
   "Reply order rule": ["apply", "archive", "tasks-preview", "upgrade", "propose", "schema"],
   "Pseudo-code block rule": ["archive", "upgrade"],
   "Pseudo-code rule": ["propose", "tasks-preview"],
+  "Contradiction rule": ["propose", "tasks-preview"],
+  "Quoted text rule": ["apply", "archive", "tasks-preview", "upgrade", "propose", "schema"],
 };
 
 for (const [title, skills] of Object.entries(shared)) {
@@ -36,7 +38,7 @@ for (const [title, skills] of Object.entries(shared)) {
   });
 }
 
-for (const [title, skill] of [["Failure rule", "apply"], ["Reply order rule", "apply"], ["Pseudo-code rule", "propose"]]) {
+for (const [title, skill] of [["Failure rule", "apply"], ["Reply order rule", "apply"], ["Pseudo-code rule", "propose"], ["Contradiction rule", "propose"], ["Quoted text rule", "apply"]]) {
   test(`apply.instruction holds the same ${title.toLowerCase()} as the skills`, () => {
     const yaml = readFileSync(fileURLToPath(new URL("../package/skills/openspec-lite-schema/assets/plan-lite/schema.yaml", import.meta.url)), "utf8").replace(/\r\n/g, "\n");
     const instr = yaml.split("  instruction: |\n")[1].replace(/^    /gm, "");

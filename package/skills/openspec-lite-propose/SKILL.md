@@ -27,6 +27,7 @@ How to read this skill:
 - When you record a decision, follow the decision rule.
 - When you add an item to `plan.md`, give the item an ID with the ID rule.
 - When you add or rewrite an item of `plan.md`, follow the pseudo-code rule.
+- When you add or change an item of `plan.md`, follow the contradiction rule.
 
 ### Failure rule
 
@@ -61,6 +62,13 @@ How to read this skill:
 - If a reply has more than one question or request, put all the questions and requests together at the end of the reply, in one numbered list.
 - Write nothing after the last question or request: no note, no summary line, and no offer.
 - A request can end with the step that the user does after the action, for example a re-run of this workflow. Keep that step in the request, after the action.
+
+### Quoted text rule
+
+- A quoted text is a message, a warning, a note, or a question that a rule gives in quotes, for example after "Tell the user:" or "Ask:".
+- Write each quoted text word for word. Do not shorten or reword the quoted text.
+- Replace only each `<...>` placeholder of the quoted text with its value. For a path placeholder, for example `<schemaDir>`, write the path that the rule gives.
+- You can write other text before or after the quoted text.
 
 ## 1. Split and Level 1 questions
 
@@ -287,7 +295,6 @@ Do these checks in order. When the checks are done, go to section 3.
 - A problem that the Goal fixes is part of the Goal. Do not record the problem as a fact.
 - If a part of the answer adds an outcome to the Goal, or changes an outcome that the Goal states, edit the Goal to match the answer. Do not ask the split question for an added outcome, because the user chose the outcome.
 - A part adds an outcome only when the part asks for a result that no outcome of the Goal needs. Work that an outcome of the Goal needs is work for that outcome, not a new outcome.
-- Do not record a constraint or a decision that contradicts the Goal.
 - Record each constraint in the answer in `## Constraints`.
 - A constraint limits the result that a user or a program sees, or says what the change must not add. A constraint passes this test: if the result breaks the constraint, the change is not done.
 - A choice of how to build the result is not a constraint, also when the user gives the choice. Examples: "resize the images in a background job", or "write the thumbnails to `public/thumbs/`".
@@ -362,6 +369,25 @@ Do these checks in order. When the checks are done, go to section 3.
   <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If more than one item uses one block, give the block a "#### <title>" heading, and name the heading in each item that uses the block. Put that block in "### How it works" under "## Background" if you can edit "## Background", else in the first item that uses the block. Write no pseudo-code where prose is better. -->
   ```
 
+### Contradiction rule
+
+- A new item is an item of `plan.md` that you add or change in this run. A pseudo-code block is also an item.
+- An existing item is another item of `plan.md`: an outcome of the Goal, a Background item, a pseudo-code block, a non-goal, a constraint, a fact, or a decision.
+- A new item contradicts an existing item when the new item makes a statement of the existing item false.
+- A new item also contradicts a pseudo-code block when the new item adds a step, a branch, or a value to the process of the block, and the block does not show the addition.
+- An agent item is a 🤖 decision, or a fact with no 👤. Each other item is an item of the user.
+- Before you add or change an item of `plan.md`, check if the new item contradicts an existing item.
+- If a message of the user gives the new item, and the existing item was in `plan.md` before that message, the user chose the new item. Record no question for the contradiction.
+  - If you can edit the existing item, update or remove the existing item, so that the existing item matches the new item.
+  - If you cannot edit the existing item, keep the existing item. Name the existing item in the end summary, and tell the user to update the existing item in `plan.md`.
+- If no message of the user gives the new item, and the existing item is an agent item, update or remove the existing item, so that the existing item matches the new item. Record no question. List the change in the end summary.
+- In each other case, record an open question for the contradiction:
+  - The open question names the new item and the existing item, with the ID of each item, or with the `#### <title>` heading of a block.
+  - Do not change the existing item.
+  - If the new item makes a statement of the existing item false, do not record the new item. Give the text of the new item in the open question.
+  - If the new item only adds a step, a branch, or a value to a pseudo-code block, record the new item. The open question asks if the block gets the addition.
+  - The answer to the open question is an intent of the user, because the open question asks if an item of the user changes. Do not close the open question with a 🤖 decision.
+
 ### Pseudo-code rule
 
 - The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
@@ -379,8 +405,6 @@ Do these checks in order. When the checks are done, go to section 3.
 - When you change an item that holds a pseudo-code block, keep the block, and update the block to match the item.
 - When you change an item that uses a shared pseudo-code block, and you can edit the block, update the block, so that the block matches each item that uses the block.
 - When you change an item that uses a shared pseudo-code block, and you cannot edit the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
-- If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
-- If an item that you add or change contradicts a pseudo-code block that you cannot edit, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
 - Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit.
 - If no item that you can edit uses the block, and an item that you cannot edit still uses the block, move the block into `### How it works` if you can edit `## Background`. If you cannot edit `## Background`, keep the item that holds the block, and name the heading in the end summary. Tell the user to move the block in `plan.md`.
 - If no other item uses the block, remove the block with the item.
@@ -391,6 +415,8 @@ Do these checks in order. When the checks are done, go to section 3.
 - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
 - Use pseudo-code for an algorithm, the steps of a process, or data.
 - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
+- Judge the steps of a process across all items of `plan.md`, not one item at a time. A process has steps when its steps, branches, or values are in more than one item, also when each of those items alone is one line. For example, a cache read in the Goal, a maximum age in a constraint, and a refresh on a miss in a decision are the steps of one process.
+- If the steps of one process are in more than one item, write the process once, in one shared pseudo-code block. Name the heading of the block in each item that holds a step of the process.
 - A block states only what the text of its items states. Do not add a step, a branch, or a value in a block. Record each other choice with the question rule and the decision rule.
 - A pseudo-code block can replace a schema drawing, or complement the drawing.
 - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.

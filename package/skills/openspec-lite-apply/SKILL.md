@@ -58,6 +58,13 @@ How to read this skill:
 - Write nothing after the last question or request: no note, no summary line, and no offer.
 - A request can end with the step that the user does after the action, for example a re-run of this workflow. Keep that step in the request, after the action.
 
+### Quoted text rule
+
+- A quoted text is a message, a warning, a note, or a question that a rule gives in quotes, for example after "Tell the user:" or "Ask:".
+- Write each quoted text word for word. Do not shorten or reword the quoted text.
+- Replace only each `<...>` placeholder of the quoted text with its value. For a path placeholder, for example `<schemaDir>`, write the path that the rule gives.
+- You can write other text before or after the quoted text.
+
 ## 1. Common checks
 
 Do these checks in order: OpenSpec root, change selection, guard, and schema check. When the checks are done, go to section 2.
