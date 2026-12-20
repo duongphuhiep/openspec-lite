@@ -191,6 +191,10 @@ The CLI looks for `<name>/schema.yaml` in this order:
 - The stock archive skill treats guidance as optional advice: "follow entries that are applicable and compatible with the built-in archive workflow", and "If guidance is inapplicable or conflicts with a controlling input, do not follow it". The skill treats `context` as "a required prompt-level input".
 - `openspec archive` (the CLI) never reads guidance.
 
+**An unknown top-level key is ignored**:
+
+- 1.14.2: `config.yaml` can hold an unknown top-level key, for example `openspec-lite:` with a nested map. `openspec instructions` prints no warning, and still returns `context` from the same file. `openspec validate` behaves as before. Source: test on 1.14.2, 2026-12-21, in a temp repo.
+
 **A duplicate key disables the whole file**:
 
 - If `config.yaml` has two top-level `operations:` keys, the `openspec instructions` commands print "Warning: could not parse .../openspec/config.yaml (Map keys must be unique ...); ignoring it."
