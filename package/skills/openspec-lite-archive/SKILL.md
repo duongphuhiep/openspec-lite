@@ -64,10 +64,12 @@ How to read this skill:
 - In a requirement, put the block after the SHALL sentence, and before the first `#### Scenario:`. OpenSpec 1.14.2 validates this form, and `openspec archive` copies the block unchanged into the main spec.
 - In an ADR, put the block in `## Context` for a fact, and in `## Decision` for a decision.
 - In `design.md`, put the block in the section where the item goes.
+- In `## Context` of `design.md`, an item that uses a shared pseudo-code block gets no copy of the block, and keeps the sentence that names the heading. The copy of the block under its heading in `## Context` serves the item.
 - Copy a shared pseudo-code block into each requirement, each ADR, and each `### Decision` entry of `design.md` of an item that uses the block.
+- In a requirement, copy a shared pseudo-code block without its `#### <title>` heading. OpenSpec reads each `####` heading under a requirement as a scenario.
 - In `design.md`, also copy each shared pseudo-code block once into `## Context`, with its `#### <title>` heading.
-- If no requirement, no ADR, and no `### Decision` entry of `design.md` that you write holds a copy of a shared pseudo-code block, name the heading of the block in the summary, as a block that no draft holds.
-- On the guard path of archive, do not name a shared pseudo-code block of `## Context` of `design.md` in the summary. The specs of the change already hold the block.
+- Outside the guard path of archive, if no requirement and no ADR holds a copy of a shared pseudo-code block, name the heading of the block in the summary, as a block that no draft holds.
+- On the guard path of archive, and in upgrade, name no shared pseudo-code block as a block that no draft holds. `design.md` holds each shared pseudo-code block in `## Context`.
 - Do not copy a pseudo-code block into `proposal.md`.
 - In `tasks.md`, put the block of an open question on the lines under the task of the question, indented by 2 spaces.
 - A copied pseudo-code block is not an inferred item, and gets no 🤖.

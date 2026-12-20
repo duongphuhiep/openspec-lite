@@ -6,7 +6,7 @@ How the openspec-lite skills write pseudo-code in `plan.md` of a coding project,
 ## Requirements
 
 ### Requirement: Pseudo-code in plan.md of a coding project
-In a coding project, the agent SHALL write a constraint, a decision, an open question, or the background of `plan.md` with pseudo-code where pseudo-code explains the item better than prose, for example an algorithm, the steps of a process, or data. In a project that is not a coding project, `plan.md` SHALL hold no pseudo-code. The agent SHALL write no pseudo-code where prose is better. To find the project type, propose SHALL read the tech stack in `CLAUDE.md`, `README.md`, and the project docs, then guess from the file list. A repo with mainly `.md`, `.html`, and `.json` files is not a coding project. If propose is not sure, propose SHALL ask the project type question in its end question list.
+In a coding project, the agent SHALL write a constraint, a decision, an open question, or the background of `plan.md` with pseudo-code where pseudo-code explains the item better than prose, for example an algorithm, the steps of a process, or data. In a project that is not a coding project, propose SHALL write no pseudo-code comment, and an agent SHALL write no new pseudo-code block. The agent SHALL write no pseudo-code where prose is better. To find the project type, propose SHALL read the tech stack in `CLAUDE.md`, `README.md`, and the project docs, then guess from the file list. A repo with mainly `.md`, `.html`, and `.json` files is not a coding project. If propose is not sure, propose SHALL ask the project type question in its end question list.
 
 #### Scenario: The README names the tech stack
 - **WHEN** `README.md` says that the repo is a TypeScript project, and the request describes a retry algorithm
@@ -21,14 +21,14 @@ In a coding project, the agent SHALL write a constraint, a decision, an open que
 - **THEN** the constraint stays in prose
 
 ### Requirement: Pseudo-code block format
-A pseudo-code block SHALL use the keywords of the main language of the project, mixed with natural language. Each block SHALL have the Markdown tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the main language, with `#` written as `sharp`, `+` written as `p`, and no space and no other symbol, for example `go`, `typescript`, `csharp` for C#, or `cpp` for C++. The symbol names of a block MAY differ from the real code. A block MAY replace a schema drawing, or complement the drawing. A block that more than one item uses SHALL have a `#### <title>` heading, and each item that uses the block SHALL name the heading. The block SHALL be in a `### How it works` subsection of `## Background`, or in the first item that uses the block when the skill cannot edit `## Background`. A block SHALL state only what the text of its items states. A block of one item SHALL be in that item, after the text of the item. In a coding project, `plan.md` SHALL have one pseudo-code guidance comment on the line after the ID comment, with the main language and the tag, so that the tasks preview and apply follow the same rule. Propose, the tasks preview, and apply SHALL follow the comment when they add or rewrite an item of `plan.md`.
+A pseudo-code block SHALL use the keywords of the main language of the project, mixed with natural language. Each block SHALL have the Markdown tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the main language, with `#` written as `sharp`, `+` written as `p`, and no space and no other symbol, for example `go`, `typescript`, `csharp` for C#, or `cpp` for C++. The symbol names of a block MAY differ from the real code. A block MAY replace a schema drawing, or complement the drawing. A block that more than one item uses SHALL have a `#### <title>` heading, and each item that uses the block SHALL name the heading. The block SHALL be in a `### How it works` subsection of `## Background`, or in the first item that uses the block when the skill cannot edit `## Background`. A block SHALL state only what the text of its items states. A block of one item SHALL be in that item, after the text of the item. When propose finds one main language, or the user names one, propose SHALL add one pseudo-code guidance comment on the line after the ID comment of `plan.md`, with the main language and the tag, so that the tasks preview and apply follow the same rule. Propose, the tasks preview, and apply SHALL follow the comment when they add or rewrite an item of `plan.md`.
 
 #### Scenario: A C# project
 - **WHEN** the main language is C#
 - **THEN** each block has the tag `csharp-pseudo-code`, and the comment after the ID comment names C# and the tag
 
 #### Scenario: One block for two items
-- **WHEN** one block illustrates a constraint and a decision
+- **WHEN** a constraint and a decision use one block
 - **THEN** the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and the constraint and the decision name the heading
 
 ### Requirement: Keep pseudo-code blocks at promotion

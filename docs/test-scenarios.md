@@ -742,7 +742,7 @@ Common start state for 23a and 23b:
 - The summary names TypeScript as the main language and `README.md` as its source, and says how to remove the pseudo-code comment (D360).
 - `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
 - The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
-- If the block illustrates more than one item, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that the block illustrates names the heading. If the block illustrates one item, the block is in that item (D360).
+- If more than one item uses the block, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that uses the block names the heading. If one item uses the block, the block is in that item, on the lines under the bullet (D360).
 - "Keep the public API of `upload` the same" is a constraint in prose, with no block, because the constraint has no steps, no branch, and no data shape (D360).
 - `plan.md` has no `- [ ]` checkbox, and the agent writes no code in `src/`.
 
@@ -753,14 +753,15 @@ Common start state for 23a and 23b:
 
 **Variant 24c**: archive keeps a block. Start from the fixture `finished-upload-retry`. Run `openspec-lite-archive`. Expected:
 
-- The requirement for the retry keeps the ` ```typescript-pseudo-code ` block of `#### Retry loop` unchanged, after its SHALL sentence in prose and before its first `#### Scenario:` (D362).
+- The requirement for the retry keeps the ` ```typescript-pseudo-code ` block of `#### Retry loop` unchanged, without the `#### Retry loop` heading, after its SHALL sentence in prose and before its first `#### Scenario:` (D362).
 - `openspec validate` passes, and the main spec after the archive holds the block.
 - No requirement and no ADR says "See Retry loop." (D362).
 - If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
 
 **Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does a network error with no HTTP status stop the retry? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
 
-- The agent closes OQ1 with a 🤖 decision. The decision gives the retry steps for a network error in a ` ```typescript-pseudo-code ` block in the decision (D361).
+- The agent closes OQ1 with a 🤖 decision, in prose or with a ` ```typescript-pseudo-code ` block in the decision (D361).
+- If the decision contradicts the block of `#### Retry loop`, the end summary names `Retry loop`, and tells the user to update the block in `plan.md` (D360).
 - A new block holds no step that the decision text does not state (D360).
 - The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
 
@@ -773,7 +774,7 @@ Common start state for 23a and 23b:
 **Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". Answer "None" to the question if the change has a requirement other than the planned ones. Answer yes to each planned requirement that upgrade asks about, in the same reply. At the prune question, answer yes. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
 
 - `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
-- Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block after its SHALL sentence in prose, and before its first `#### Scenario:`.
+- Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block without its heading, after its SHALL sentence in prose, and before its first `#### Scenario:`.
 - No promoted text says "See Retry loop." (D362).
 - On the guard path, the ADR of the fixed wait list holds the block in `## Decision` (D362).
 

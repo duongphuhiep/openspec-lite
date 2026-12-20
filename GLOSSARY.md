@@ -29,7 +29,7 @@ A fenced block in a plan of a coding project, with the tag `<tag>-pseudo-code`, 
 _Avoid_: Code snippet, sample code
 
 **Shared pseudo-code block**:
-A pseudo-code block that more than one item of a plan uses, under a `#### <title>` heading. It is in `### How it works` under `## Background`, or in the first item that uses it. Each item that uses it names the heading (D360, D362).
+A pseudo-code block that more than one item of a plan uses, under a `#### <title>` heading. It is in `### How it works` under `## Background`, or in the first item that uses it, or, after an upgrade, in `## Context` of `design.md`. Each item that uses it names the heading (D360, D362).
 _Avoid_: illustration
 
 **Item ID**:

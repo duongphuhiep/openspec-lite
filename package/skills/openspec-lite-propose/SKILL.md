@@ -356,7 +356,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - Write the pseudo-code comment in this exact form. Replace only `<language>` and `<tag>`. Keep `<title>` as written.
 
   ```markdown
-  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If one block illustrates more than one item, put the block in "### How it works" under "## Background", under a "#### <title>" heading, and name the heading in each item. Write no pseudo-code where prose is better. -->
+  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If more than one item uses one block, give the block a "#### <title>" heading, and name the heading in each item that uses the block. Put that block in "### How it works" under "## Background" if you can edit "## Background", else in the first item that uses the block. Write no pseudo-code where prose is better. -->
   ```
 
 ### Pseudo-code rule
@@ -372,6 +372,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - When you change an item that holds a pseudo-code block, keep the block, and update the block to match the item.
 - When you change an item that uses a shared pseudo-code block, and you can edit the section of the block, update the block, so that the block matches each item that uses the block.
 - When you change an item that uses a shared pseudo-code block, and you cannot edit the section of the block, do not change the block. If the item no longer matches the block, remove the name of the heading from the item. Then, if `plan.md` has the pseudo-code comment, put a new block in the item.
+- If a shared pseudo-code block no longer matches an item that still uses the block, and you cannot edit the section of the block, name the heading of the block in the end summary. Tell the user to update the block in `plan.md`.
 - Before you remove an item that holds a shared pseudo-code block, move the block, with its heading, into the next item that uses the block and that you can edit. If no such item exists, remove the block with the item.
 - If no item uses a shared pseudo-code block any more, and you can edit the section of the block, remove the block.
 - If no item uses a shared pseudo-code block any more, and you cannot edit the section of the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
@@ -380,13 +381,14 @@ Do these checks in order. When the checks are done, go to section 3.
 - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
 - Use pseudo-code for an algorithm, the steps of a process, or data.
 - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
-- A block states only what the text of its items states. Do not add a step, a branch, or a value in a block. Record each other choice as an open question in propose, or as a 🤖 decision in the tasks preview and in apply.
+- A block states only what the text of its items states. Do not add a step, a branch, or a value in a block. Record each other choice with the question rule and the decision rule.
 - A pseudo-code block can replace a schema drawing, or complement the drawing.
 - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
 - Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
 - Use symbol names that express the idea. The names can differ from the names in the real code.
 - Do not invent a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`). A real name that the item text states, for example the key `F1`, is correct.
 - If only one item uses a block, put the block in that item, after the text of the item.
+- In a bullet item, for example a constraint, put the block on the lines under the bullet, indented by 2 spaces. The block is part of the item. The rule "One item per line" of a template comment counts the bullet and its block as one item.
 - If you can edit `## Background`, put a shared pseudo-code block in a `### How it works` subsection of `## Background`, under its `#### <title>` heading.
 - If you cannot edit `## Background`, put a shared pseudo-code block in the first item that uses the block and that you can edit, after the text of the item, under its `#### <title>` heading.
 - Name the heading of a shared pseudo-code block only in an item that you can edit.
