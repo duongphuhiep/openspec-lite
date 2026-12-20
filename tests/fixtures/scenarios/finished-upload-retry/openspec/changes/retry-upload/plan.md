@@ -27,7 +27,7 @@ for retry in 0..3:
 
 ## Constraints
 <!-- Limits on the result that a user or a program sees, or what the change must not add, for example from the user, a ticket, or the platform. One item per line, as "- C<n>: <constraint>". A constraint is not a choice. If the result breaks it, the change is not done. A choice of how to meet the goal is a decision. -->
-- C1: Retry a failed upload at most 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. See How it works: Retry loop.
+- C1: Retry a failed upload at most 3 times, with waits of 1 s, 2 s, and 4 s. Do not retry on a 4xx error. See Retry loop.
 - C2: Keep the public API of `upload` the same.
 
 ## Open Questions
@@ -40,4 +40,4 @@ for retry in 0..3:
 <!-- Keep only the current decisions, not a history. When you add a decision, check the others. Remove each 🤖 decision that a new decision supersedes. If a new instruction of the user supersedes a decision with no 🤖, remove the old decision. Update each 🤖 decision that a new decision makes stale. Change a decision with no 🤖 only on an answer or an instruction of the user, or to move a choice that you added into its own 🤖 decision. Then remove each fact that justifies no current decision or constraint, except a non-obvious fact. -->
 <!-- ### Decision D<n>: <title>, then "Chose X because Y." One decision records one choice. Add "Rejected Z because W." when there was an alternative. An agent ends the heading with 🤖, unless the decision records an answer or an instruction of the user. A decision with no 🤖 belongs to the user. Remove the 🤖 to accept a decision. -->
 ### Decision D1: Fixed wait list instead of a computed backoff
-Chose a fixed list of waits because the user gave the 3 waits. See How it works: Retry loop. Rejected a computed `2 ** retry` backoff because a reader must compute the waits to check them.
+Chose a fixed list of waits because the user gave the 3 waits. See Retry loop. Rejected a computed `2 ** retry` backoff because a reader must compute the waits to check them.

@@ -32,7 +32,7 @@ How to read this skill:
 - If a fact of `plan.md` has no source emoji, add no emoji, and do not guess the source of the fact. Give the source in words only when the fact names the source.
 - A 🤖 in an HTML comment, for example in a template comment of `plan.md`, is not a mark.
 - A decision is a 🤖 decision only when the heading of the decision ends with 🤖.
-- When you draft a requirement or an ADR from a `plan.md` item, or from a `design.md` decision on the guard path, that holds a pseudo-code block, follow the pseudo-code block rule.
+- When you draft a requirement or an ADR from a `plan.md` item, or from a `design.md` decision on the guard path, that holds or uses a pseudo-code block, follow the pseudo-code block rule.
 
 ### ID rule
 
@@ -50,22 +50,24 @@ How to read this skill:
 ### Pseudo-code block rule
 
 - A pseudo-code block is a fenced block with a tag that ends with `-pseudo-code`, for example ` ```go-pseudo-code `.
-- A pseudo-code block can be in `plan.md`, or in a `### Decision` entry of `design.md` that an upgrade wrote.
+- A pseudo-code block can be in `plan.md`, or in `design.md` that an upgrade wrote.
 - Skip a bullet of this rule about a file that this skill does not write.
-- When you write a requirement, an ADR, or a section of `design.md` from a `plan.md` item or a `design.md` decision that holds a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
+- A shared pseudo-code block is a pseudo-code block under a `#### <title>` heading. A shared pseudo-code block is in `### How it works` of `## Background` of `plan.md`, in an item of `plan.md`, or in `## Context` of `design.md`.
+- An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block.
+- When you write a requirement, an ADR, or a section of `design.md` from an item that holds or uses a pseudo-code block, copy the block into the text of the requirement, the ADR, or the section.
+- An item is a `plan.md` item, or a `### Decision` entry of `design.md`.
 - Copy the block unchanged. Replace only the `plan.md` IDs in the block, as the ID rule says.
-- In a pseudo-code block, replace a token only when the token refers to an item of `plan.md`. A symbol of the pseudo-code that has the form of an ID, for example `F1` for a key, stays unchanged.
+- In a pseudo-code block, replace a token only when the token refers to an item of `plan.md`. A symbol of the pseudo-code that has the form of an ID, for example `F1` for a keyboard key, stays unchanged.
+- When you copy a shared pseudo-code block into a requirement, an ADR, or a `### Decision` entry, remove the sentence of the item that names the heading, for example "See Retry loop.".
 - Do not turn a pseudo-code block into prose. A user who does not want a block removes the block from `plan.md` first.
-- In a requirement, write the SHALL sentence in prose. The block does not replace the SHALL sentence, because `openspec validate` reads no text inside a fenced block.
+- In a requirement, write the SHALL sentence in prose. The block does not replace the SHALL sentence. `openspec validate` reads no text inside a fenced block.
 - In a requirement, put the block after the SHALL sentence, and before the first `#### Scenario:`. OpenSpec 1.14.2 validates this form, and `openspec archive` copies the block unchanged into the main spec.
 - In an ADR, put the block in `## Context` for a fact, and in `## Decision` for a decision.
 - In `design.md`, put the block in the section where the item goes.
-- A block in the `### How it works` subsection of `## Background` illustrates more than one item. Each block of `### How it works` has a `#### <title>` heading.
-- An item illustrated by a block of `### How it works` names the `#### <title>` heading of the block.
-- In a requirement or an ADR, copy a block of `### How it works` into each requirement and each ADR of an item that names the heading of the block.
-- If no promoted item names the heading of a block of `### How it works`, copy the block into no requirement and no ADR.
-- In `design.md`, copy each block of `### How it works` once, into `## Context`, with its heading.
-- Do not copy a pseudo-code block into `proposal.md`. A block of `### How it works` goes to `## Context` of `design.md`.
+- Copy a shared pseudo-code block into each requirement, each ADR, and each `### Decision` entry of `design.md` of an item that uses the block.
+- In `design.md`, also copy each shared pseudo-code block once into `## Context`, with its `#### <title>` heading.
+- If no item that becomes a requirement or an ADR uses a shared pseudo-code block, copy the block into no requirement and no ADR. Name the heading of the block in the summary, as a block that no draft holds.
+- Do not copy a pseudo-code block into `proposal.md`.
 - In `tasks.md`, put the block of an open question on the lines under the task of the question, indented by 2 spaces.
 - A copied pseudo-code block is not an inferred item, and gets no 🤖.
 

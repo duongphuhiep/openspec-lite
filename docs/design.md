@@ -50,6 +50,11 @@ openspec-lite/
 │   ├── scenario-fixtures.test.mjs
 │   ├── schema.test.mjs
 │   └── skills.test.mjs
+├── openspec/              # this repo uses openspec-lite itself
+│   ├── schemas/plan-lite/   # repo copy of the schema, equal to assets/plan-lite/
+│   ├── specs/               # main specs of the archived changes
+│   ├── adr/                 # ADRs of the archived changes
+│   └── changes/archive/
 ├── .github/workflows/
 │   ├── apm-install.yml
 │   └── test.yml
@@ -65,7 +70,7 @@ openspec-lite/
 
 - The repo holds the design docs and the deliverable together (D38).
 - Only `package/` is the deliverable. Tests, scripts, and docs stay outside it, so APM does not download them (D83).
-- The schema source is in the assets of `openspec-lite-schema`. There is no other copy in this repo (D43, D44).
+- The schema source is in the assets of `openspec-lite-schema`. The only other copy is the repo copy `openspec/schemas/plan-lite/`, which must equal the assets. After each edit of `assets/plan-lite/`, copy the assets to `openspec/schemas/plan-lite/`. `scenario-fixtures.test.mjs` fails if the 2 copies differ (D43, D44, D363).
 - The tasks preview template is inline in the `openspec-lite-tasks-preview` SKILL.md (D53, D76).
 
 

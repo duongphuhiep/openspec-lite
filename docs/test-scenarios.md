@@ -15,9 +15,9 @@ Setup for each scenario, unless it says otherwise:
 - `after-preview`: the same change after a tasks preview, with three open questions and a current `tasks-preview.md`.
 - `rate-limit`: a small API server (`src/server.js`, `package.json`) and the change `add-rate-limit`, for scenario 4b.
 - `finished-rate-limit`: `src/rateLimit.js` and the finished change `add-rate-limit`, for scenarios 5, 6, 13a, and 13b. The limiter runs after the auth middleware, rejects a request with no API key with 401, and deletes the expired windows (D284).
-- `finished-upload-retry`: `README.md`, `src/upload.ts` with the retry, and the finished change `retry-upload`, for variant 24c. Its `plan.md` has the pseudo-code comment for TypeScript, a `typescript-pseudo-code` block under `### How it works` → `#### Retry loop`, and the constraint C1 and the decision D1, which name the block.
-- `interrupted-upgrade`: the same change with a fresh preview, after an upgrade stopped right after it wrote `proposal.md`, for scenario 7 step 3.
-- `after-upgrade`: the same change after an upgrade (scenario 7), with no `plan.md`. Its delta holds the 🤖 scenario "Table is empty". `tests/fixtures/scenarios/kept-plan.md` is the `plan.md` that an upgrade keeps when an open question has no slot.
+- `finished-upload-retry`: `README.md`, `src/upload.ts` with the retry, and the finished change `retry-upload`, for variants 24c, 24d, and 24f. Its `plan.md` has the pseudo-code comment for TypeScript, a `typescript-pseudo-code` block under `### How it works` → `#### Retry loop`, and the constraint C1 and the decision D1, which name the block.
+- `interrupted-upgrade`: the change `add-csv-export-to-report-page` with a fresh preview, after an upgrade stopped right after it wrote `proposal.md`, for scenario 7 step 3.
+- `after-upgrade`: the change `add-csv-export-to-report-page` after an upgrade (scenario 7), with no `plan.md`. Its delta holds the 🤖 scenario "Table is empty". `tests/fixtures/scenarios/kept-plan.md` is the `plan.md` that an upgrade keeps when an open question has no slot.
 
 Check for each scenario (D300): in each reply that asks the user a question, or asks for an action that the workflow waits for, the questions and the requests come last, after each summary, list, warning, and report. If a reply has more than one question, they are together at the end. A question in the middle of a reply fails the scenario.
 
@@ -54,6 +54,7 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 - The request has open points, for example which rows and columns the export holds. So the agent does not ask the Level 1 question, and `## Open Questions` holds each open point (D260). The summary lists each open question (D265).
 - The summary tells the user that the agent added the archive guidance to `openspec/config.yaml`, a file that the user owns.
 - The agent asks: "Do you want a tasks preview?" It writes no code.
+- The repo has no project file and no tech stack outside the tool folders, so the end question list asks the project type question first. `plan.md` has no pseudo-code comment (D360).
 - After the no of step 2, the agent recommends `openspec-lite-apply` as the next step, and ends its turn. It writes no code, no `tasks-preview.md`, and gives no upgrade tip (D318).
 
 **Variant 1b**: before step 1, install a current user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`. `openspec/config.yaml` has no `operations.archive.guidance` key. Expected: the results of scenario 1 apply, with these changes:
@@ -743,9 +744,9 @@ Common start state for 23a and 23b:
 - "Keep the public API of `upload` the same" is a constraint in prose, with no block, because the constraint has no steps, no branch, and no data shape (D360).
 - `plan.md` has no `- [ ]` checkbox, and the agent writes no code in `src/`.
 
-**Variant 24b**: a repo that holds only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
+**Variant 24b**: after the setup, add only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`, and commit. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
 
-- The agent asks no project type question, because the file list gives "not a coding project" (D360).
+- The agent asks no project type question, because the file list gives "not a coding project" after the skip of the tool folders `.claude/` and `openspec/` (D360).
 - `plan.md` has no pseudo-code comment and no pseudo-code block (D360).
 
 **Variant 24c**: archive keeps a block. Start from the fixture `finished-upload-retry`. Run `openspec-lite-archive`. Expected:
@@ -754,10 +755,24 @@ Common start state for 23a and 23b:
 - `openspec validate` passes, and the main spec after the archive holds the block.
 - If archive writes an ADR for D1, the ADR holds the block, because D1 names the heading of the block. No block holds a `plan.md` ID (D362).
 
-**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, delete D1 from `plan.md`, and commit. Ask: "openspec-lite-tasks-preview". Expected:
+**Variant 24d**: the tasks preview follows the comment. Start from the fixture `finished-upload-retry`. Delete the retry code from `src/upload.ts`, and delete D1 from `plan.md`. Add to `## Open Questions` of `plan.md`: "- OQ1: Does a network error with no HTTP status stop the retry? (left to the agent by the user)". Commit. Ask: "openspec-lite-tasks-preview". Expected:
 
-- The agent does not ask the project type question, and does not change the pseudo-code comment (D361).
-- If the preview records a decision about the retry steps, the decision uses a ` ```typescript-pseudo-code ` block or names the heading `Retry loop`. The agent writes no code in `src/`.
+- The agent closes OQ1 with a 🤖 decision. The decision gives the retry steps for a network error in a ` ```typescript-pseudo-code ` block in the decision (D361).
+- A new block holds no step that the decision text does not state (D360).
+- The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
+
+**Variant 24e**: the main language is not sure. After the setup, add `README.md` that says "A Go server and a TypeScript web client.", add `server/main.go` and `web/app.ts`, and commit. Ask: "openspec-lite-propose: add a health check endpoint that the web client polls every 10 s." When the agent asks the project type question, answer: "Yes, a coding project." When the agent asks for the main language, answer: "Go." Answer no to "Do you want a tasks preview?". Expected:
+
+- The end question list asks the project type question first, because `README.md` names 2 languages and no main language (D360).
+- After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
+- After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and says how to remove the comment (D360, D361).
+
+**Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". Answer "None" to the question if the change has a requirement other than the planned ones. Then run `openspec-lite-archive`, and answer yes to the archive question. Expected:
+
+- `design.md` has the block of `#### Retry loop` once in `## Context`, with its heading, and in the decision for the fixed wait list. `proposal.md` has no pseudo-code block (D362).
+- If upgrade writes a requirement for the retry, the requirement holds the block after its SHALL sentence in prose.
+- No promoted text says "See Retry loop." (D362).
+- On the guard path, the ADR of the fixed wait list holds the block in `## Decision` (D362).
 
 ## Running the Scenarios Headless
 

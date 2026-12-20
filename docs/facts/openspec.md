@@ -344,7 +344,9 @@ const tracksFile = applyConfig?.tracks ?? null;
 **SHALL sentence inside a fenced block** (source: a probe with `openspec validate` in a temp repo, 1.14.2, 2026-12-20):
 
 - The parser reads no text inside a fenced block. A `## ` line or a `#### Scenario:` line inside the fence is not a heading.
-- If the only SHALL sentence of a requirement is inside a fenced block, `openspec validate` fails. With a SHALL sentence in prose before the block, the same delta passes.
+- If a requirement has no prose text, and its only SHALL sentence is inside a fenced block, `openspec validate` fails with `ADDED "<name>" is missing requirement text`.
+- If a requirement has prose text with no SHALL and no MUST, and its only SHALL sentence is inside a fenced block, `openspec validate` gives only the warning `should contain SHALL or MUST`, and exits with code 0. `openspec validate --strict` fails.
+- With a SHALL sentence in prose before the block, the same delta passes `openspec validate`.
 
 **Archive folder name**:
 

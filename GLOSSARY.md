@@ -28,6 +28,10 @@ _Avoid_: Tool fact, finding
 A fenced block in a plan of a coding project, with the tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the main language, for example `csharp` for C#. It writes an item, for example an algorithm, the steps of a process, or data, with the keywords of the main language mixed with natural language. Its symbol names can differ from the real code. Archive and upgrade copy it unchanged, except the `plan.md` IDs (D360, D362).
 _Avoid_: Code snippet, sample code
 
+**Shared pseudo-code block**:
+A pseudo-code block that more than one item of a plan uses, under a `#### <title>` heading. It is in `### How it works` under `## Background`, or in the first item that uses it. Each item that uses it names the heading (D360, D362).
+_Avoid_: illustration
+
 **Item ID**:
 The short ID of a constraint, open question, fact, or decision in a plan: `C<n>`, `OQ<n>`, `F<n>`, or `D<n>`. It is unique only in its plan. It appears only in the plan, in its tasks preview, and in a reply to the user. In another file, an item is named by its title, or a short form of its text, with the change name.
 _Avoid_: Number, key
