@@ -54,10 +54,13 @@ claude -p "<prompt>" --model <full model id> --output-format json \
 - A plugin can start its own `claude` sessions in the same project folder, for example a security review plugin after a commit. A scan of all `*.jsonl` files in the folder then counts too much. Read only `<session_id>.jsonl`. Source: 2.1.318.
 - The `.jsonl` session log can hold the same tool call twice. The second copy has no `uuid`. Source: 2.1.317.
 - Print mode with `--setting-sources project,local` gives the session a `gitStatus` block with the recent commit messages. The model can quote a commit message with no `git` call. So commit messages of a test setup can give hints to the model. Source: 2.1.318.
-- A subagent cannot write a report file. The Write tool refuses with "Subagents should return findings as text, not write report files". The orchestrator must save the report from the reply. Source: 2.1.318.
+- A subagent cannot write a report file. The Write tool refuses with "Subagents should return findings as text, not write report files". The orchestrator must save the report from the reply. Source: 2.1.318. In 2.1.353, 13 of 13 background subagents of a full run wrote their report file with the Write tool.
 - A task notification after the last reply starts one more reply. Then `result`, `usage`, `num_turns`, and `duration_ms` cover only that reply. `total_cost_usd` and `modelUsage` cover the full turn. Source: 2.1.318.
 
 ---
+- 2.1.353, `claude -p --permission-mode acceptEdits`: a Read or a `grep` of a file outside the session folder is denied. Read says "Claude requested permissions to read from <path>, but you haven't granted it yet." `grep` says "Claude Code may only search for patterns in files from the allowed working directories for this session". Example: the OpenSpec user copy under `XDG_DATA_HOME`. Source: full scenario run on f5bbe74, 2026-12-20, 9 void runs.
+- 2.1.353: the path check applies to a file argument of a read or a search, not to the script of an allowed command. `node <path outside>/install.mjs --user` with `Bash(node:*)` writes outside the session folder with no denial. Source: same run.
+- 2.1.353: `--add-dir <folder>` on a first turn or a `--resume` turn removes the denial. Read, `grep`, and writes in that folder then run with no prompt. Source: same run.
 
 ## JSON Output (`--output-format json`)
 

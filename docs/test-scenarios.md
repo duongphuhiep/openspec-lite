@@ -789,7 +789,7 @@ You can run each scenario without a person at the keyboard, with Claude Code in 
    ```sh
    claude -p "<prompt>" --model <full model id> --output-format json \
      --setting-sources project,local \
-     --permission-mode acceptEdits \
+     --permission-mode acceptEdits --add-dir "$XDG_DATA_HOME" \
      --allowedTools "Bash(openspec:*)" "Bash(node:*)" "Bash(git:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(mkdir:*)" "Bash(npm:*)" \
      < /dev/null
    ```
@@ -804,6 +804,7 @@ Notes:
 - Use `--setting-sources project,local`. Without it, a skill in `~/.claude/skills/` wins over the project copy with the same name. A global openspec-lite install then hides the release candidate (D131).
 - Check the line `Base directory for this skill:` in the session log. It must name the temp folder, not `~/.claude/skills/`. On macOS, it shows the real path: `/private/var/folders/...` for `mktemp -d`, and `/private/tmp/...` for `mktemp -d /tmp/...`. The session logs are then in `~/.claude/projects/-private-tmp-<name>/`. A slash command such as `/opsx:apply` writes no such line.
 - The flag also skips `~/.claude/settings.json`. On Bedrock, set `CLAUDE_CODE_USE_BEDROCK=1` in the shell.
+- `--add-dir "$XDG_DATA_HOME"` lets the agent read the user copy of the schema. Without it, `claude -p` denies the Read and the `grep` of the `version:` line, and a propose in a fresh repo stops with no change.
 - `< /dev/null` stops the 3-second wait for stdin.
 - Permission denials in the JSON (`permission_denials`) mostly come from compound shell commands outside the allowlist. The agent then retries with allowed commands.
 
