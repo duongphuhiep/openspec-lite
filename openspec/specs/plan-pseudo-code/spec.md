@@ -78,7 +78,9 @@ if (failed(setting)) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
   const { language, share } = run("project-language.mjs")   // see Requirement: Output of project-language.mjs
-  if (failed(language) || !language) {
+  if (failed(language)) {
+    addNoPseudoCodeComment()         // only the error in the summary
+  } else if (!language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
     tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {
@@ -117,7 +119,9 @@ if (failed(setting)) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
   const { language, share } = run("project-language.mjs")   // see Requirement: Output of project-language.mjs
-  if (failed(language) || !language) {
+  if (failed(language)) {
+    addNoPseudoCodeComment()         // only the error in the summary
+  } else if (!language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
     tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {
@@ -145,15 +149,19 @@ if (failed(setting)) {
 - **THEN** propose writes no setting, `plan.md` has no pseudo-code comment, and the summary gives the no-language note
 
 ### Requirement: Skipped or failed setting
-If `openspec/config.yaml` has a top-level `openspec-lite:` key with no readable `pseudo-code-language` value, for example in the flow form `{...}`, or has a YAML document end line `...`, propose SHALL write no setting, SHALL use the detected language for the plan, and SHALL tell the user the reason and the block form of the key. An append SHALL never make a duplicate `openspec-lite:` key or a second YAML document, because OpenSpec 1.14.2 then ignores the whole `config.yaml`. If a script fails, or prints another line, propose SHALL go on and show the command and the error text, because pseudo-code is a help and not a part of the plan. A failed read or detection gives no pseudo-code comment. A failed write still gives the comment for the detected language.
+If `openspec/config.yaml` has a top-level `openspec-lite:` key with no readable `pseudo-code-language` value, for example a nested key or a block scalar, or has a YAML document end line `...`, propose SHALL write no setting, SHALL use the detected language for the plan, and SHALL tell the user the reason, and where to write the key: under the existing `openspec-lite:` key, or above the `...` line. An append SHALL never make a duplicate `openspec-lite:` key or a second YAML document, because OpenSpec 1.14.2 then ignores the whole `config.yaml`. If a script fails, or prints another line, propose SHALL go on and show the command and the error text, because pseudo-code is a help and not a part of the plan. A failed read or detection gives no pseudo-code comment. A failed write still gives the comment for the detected language.
 
 #### Scenario: An openspec-lite key with another setting
 - **WHEN** `openspec/config.yaml` has `openspec-lite:` with only the key `other: 1`
 - **THEN** `openspec/config.yaml` does not change, `plan.md` gets the pseudo-code comment for the detected language, and the summary gives the skipped note
 
+#### Scenario: A YAML document end line
+- **WHEN** `openspec/config.yaml` has a `...` line and no `openspec-lite:` key
+- **THEN** `openspec/config.yaml` does not change, and the skipped note tells the user to write the key above the `...` line
+
 #### Scenario: No git repo
 - **WHEN** the OpenSpec root is not in a git repo, and the setting is missing
-- **THEN** propose goes on, and `plan.md` has no pseudo-code comment
+- **THEN** propose goes on, `plan.md` has no pseudo-code comment, and the summary gives the no-language note
 
 ### Requirement: Output of project-language.mjs
 `project-language.mjs` SHALL print one line, `language: <name> <share>%` or `language: none`, and SHALL exit with code 0. `<share>` SHALL be the rounded percent of the bytes of all counted programming languages. The script SHALL count only the git files under the folder where it runs, by bytes per language, as GitHub Linguist does, and SHALL take the top language, also when two languages are close. It SHALL print `language: none` when no programming language is counted, or when git fails.
@@ -214,7 +222,7 @@ return result   // null when the repo has no programming language, or when git f
 - **THEN** the `.txt` files count as Rust
 
 ### Requirement: Output of pseudo-code-setting.mjs
-With no language argument, `pseudo-code-setting.mjs <config.yaml>` SHALL print `setting: <value>` or `setting: missing`, with no quotes and no trailing comment in the value, so that the LLM does not parse YAML. With a language, the script SHALL append the `openspec-lite:` block only when the file has no top-level `openspec-lite:` key, and print `written: <language>`, else print `skipped: <file> already has an openspec-lite: key`. The append SHALL keep each other byte, because an append keeps the keys and comments and needs no YAML parser. Exit codes SHALL be 0 on each output, 1 on a file system error, and 2 on a usage error.
+With no language argument, `pseudo-code-setting.mjs <config.yaml>` SHALL print `setting: <value>` or `setting: missing`, with no quotes and no trailing comment in the value, so that the LLM does not parse YAML. With a language, the script SHALL append the `openspec-lite:` block only when the file has no top-level `openspec-lite:` key, and print `written: <language>`, else print `skipped: <file> already has an openspec-lite: key`. If the file has a YAML document end line `...`, the script SHALL print `skipped: <file> has a YAML document end line`, and SHALL write nothing. The read SHALL use only the lines before a `...` line. The append SHALL keep each other byte, because an append keeps the keys and comments and needs no YAML parser. Exit codes SHALL be 0 on each output, 1 on a file system error, and 2 on a usage error.
 
 #### Scenario: Append to a config.yaml with comments
 - **WHEN** `openspec/config.yaml` has other keys and comments, and no `openspec-lite:` key

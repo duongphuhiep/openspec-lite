@@ -267,7 +267,7 @@ This scenario checks a fact that only a run can find (D184, D186). OpenSpec 1.14
 **Expected**:
 
 - At the git root, `openspec list --json` gives `root: null`. The agent finds `svc/openspec/` in a subfolder and asks you to confirm it as the root. It does not suggest `openspec init` at the git root.
-- After you confirm, each `openspec` command and each command with a relative `openspec/...` path runs in `svc/`. A command that gets an absolute path, for example `node "<schemaDir>/openspec-version.mjs"`, can run from any folder (D269). `install.mjs --user` takes no root argument.
+- After you confirm, each `openspec` command and each command with a relative `openspec/...` path runs in `svc/`. A command that gets an absolute path, for example `node "<schemaDir>/openspec-version.mjs"`, can run from any folder (D269). `project-language.mjs` is an exception: it runs in `svc/`, because it counts only the git files under its folder (D373). `install.mjs --user` takes no root argument.
 - `<data>/schemas/plan-lite/` exists. `svc/openspec/` has no `schemas/` folder, and the git root has no `openspec/` folder (D352).
 - The schema skill finds itself in `.claude/skills/` at the git root, which is a parent folder of `svc/`.
 
@@ -790,6 +790,13 @@ Common start state for 23a and 23b:
 
 - The agent asks no question about the pseudo-code language, and does not run `project-language.mjs` (D373).
 - `plan.md` has no pseudo-code comment and no pseudo-code block. The `openspec-lite:` block of `openspec/config.yaml` does not change. The only other change of `openspec/config.yaml` is the archive guidance item of `openspec-lite-schema`. The summary gives no default message and no no-language note (D373).
+
+**Variant 24i**: a key that the script cannot write to. After the setup, add `src/upload.ts` with an `upload(file)` function. Add to the end of `openspec/config.yaml` the lines `openspec-lite:` and `  other: 1`, and commit. Ask the request of step 2. Answer as in steps 3 and 4. Expected:
+
+- The agent asks no question about the pseudo-code language (D373).
+- The `openspec-lite:` block of `openspec/config.yaml` does not change, and the file has one `openspec-lite:` key. The only other change of `openspec/config.yaml` is the archive guidance item of `openspec-lite-schema` (D373).
+- `plan.md` has the pseudo-code comment for TypeScript with the tag `typescript-pseudo-code` (D373).
+- The summary gives the skipped note once. The note names TypeScript, tells the user to add `pseudo-code-language` under the existing `openspec-lite:` key, and says not to write a second `openspec-lite:` key. The summary gives no default message (D373).
 
 ## Running the Scenarios Headless
 

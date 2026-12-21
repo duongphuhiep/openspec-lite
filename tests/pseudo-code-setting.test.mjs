@@ -62,6 +62,12 @@ test("the read gives the value without quotes and comments, and missing when the
     ["openspec-lite:\n  pseudo-code-language: None\n", "none"],
     ["openspec-lite:\n  pseudo-code-language: null\n", "missing"],
     ["openspec-lite:\n  pseudo-code-language: ~\n", "missing"],
+    ["openspec-lite:\n  sub:\n    pseudo-code-language: Go\n", "missing"],
+    ["openspec-lite:\n  pseudo-code-language: >\n    Go\n", "missing"],
+    ["openspec-lite:\n  pseudo-code-language: !!str Go\n", "missing"],
+    ["openspec-lite: { other: 1, pseudo-code-language: \"C#\" }\n", "C#"],
+    ["openspec-lite: {pseudo-code-language: Go}  # mine\n", "Go"],
+    ["schema: x\n...\nopenspec-lite:\n  pseudo-code-language: Go\n", "missing"],
   ];
   for (const [text, value] of cases) assert.equal(run(config(text)).stdout, `setting: ${value}\n`, text);
 });

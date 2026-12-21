@@ -24,7 +24,9 @@ if (failed(setting)) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
   const { language, share } = run("project-language.mjs")   // see the ADR 2026-12-21-default-pseudo-code-language-from-project-language-mjs.md
-  if (failed(language) || !language) {
+  if (failed(language)) {
+    addNoPseudoCodeComment()         // only the error in the summary
+  } else if (!language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
     tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {

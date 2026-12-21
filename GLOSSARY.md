@@ -17,7 +17,7 @@ The living document of a plan-lite change. It holds the goal, an optional backgr
 _Avoid_: Proposal, design
 
 **Fact**:
-An item of `## Facts` in a plan: a non-obvious fact, with its source. Its text starts with a source emoji: 👤 the user, 📖 documentation, 🎫 a ticket, 📊 an external report, 🌐 online research or a community, 🔬 a test run or a probe, 🔍 a long analysis of the code (D226). The emoji does not replace the source in words. An obvious fact or a well-known fact is not a fact of the plan. It goes into the "because" part of the decision that it justifies (D184, D192, D231). It is not an entry of `docs/facts.md`, which holds the facts about the tools that openspec-lite uses.
+An item of `## Facts` in a plan: a non-obvious fact, with its source. Its text starts with a source emoji: 👤 the user, 📖 documentation, 🎫 a ticket, 📊 an external report, 🌐 online research or a community, 🔬 a test run or a probe, 🔍 a long analysis of the code (D226). The emoji does not replace the source in words. An obvious fact or a well-known fact is not a fact of the plan. It goes into the "because" part of the decision that it justifies (D184, D192, D231). It is not an entry of a `docs/facts/<tool>.md` file, which holds the facts about the tools that openspec-lite uses.
 _Avoid_: Finding, note
 
 **Non-obvious fact**:
@@ -33,7 +33,7 @@ The HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`, on the line 
 _Avoid_: Language comment
 
 **Pseudo-code language**:
-The programming language of the pseudo-code blocks of a plan. The key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets it. If the key is missing, propose sets the top programming language of the repo as the default. If `openspec/config.yaml` has an `openspec-lite:` key with no readable value, propose writes no setting, and uses the top programming language only for that plan. The value `none` turns pseudo-code off. The pseudo-code comment of each `plan.md` pins the language of that plan (D373).
+The programming language of the pseudo-code blocks of a plan. The key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets it. If the key is missing, propose sets the top programming language of the repo as the default. If `openspec/config.yaml` has an `openspec-lite:` key with no readable value, or a YAML document end line `...`, propose writes no setting, and uses the top programming language only for that plan. The value `none` turns pseudo-code off. The pseudo-code comment of each `plan.md` pins the language of that plan (D373).
 _Avoid_: Main language, project language
 
 **Shared pseudo-code block**:
