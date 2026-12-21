@@ -509,7 +509,7 @@ When each item has a draft, go to step 6.
   - Outside the guard path, name each delta file of an earlier run. Say that the archive keeps the file, and merges into the file each delta draft with the same path.
 - Outside the guard path, if step 5 has no draft, and finds no ADR and no delta file of an earlier run, say in one line that the archive promotes no item.
 - Outside the guard path, if step 5 has no draft, and finds no ADR and no delta file of an earlier run, still give the group of the not-drafted list.
-- Outside the guard path, if step 5 has no draft, and finds an ADR or a delta file of an earlier run, say in one line that the archive promotes the items of the files of the earlier run. In the same line, you can say that this run drafts no new item.
+- Outside the guard path, if step 5 has no draft, and finds an ADR or a delta file of an earlier run, give this line: "This run drafts no new item. The archive promotes the items of the files of the earlier run: <file names>."
 - Outside the guard path, name each shared pseudo-code block that no requirement and no ADR holds, also no file of an earlier run, with its heading, as the pseudo-code block rule says.
 - On the guard path, give only the group of the decisions that go to an ADR, and the points about 🤖, `Supersedes:`, a new decision that changes only part of an old ADR, and the ADRs of an earlier run.
 - If no decision heading ends with 🤖, you can say so in one line.
