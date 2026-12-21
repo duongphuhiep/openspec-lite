@@ -338,7 +338,7 @@ Do these checks in order. When the checks are done, go to section 3.
 ### Pseudo-code language rule
 
 - Input: `openspec/config.yaml`, and the output of `pseudo-code-setting.mjs` and `project-language.mjs`.
-- Output: the pseudo-code language, or no pseudo-code language. Section 4 also gets the setting result of item 3, if item 3 runs: written, skipped, or failed.
+- Output: the pseudo-code language, or no pseudo-code language. Section 4 also gets the setting result of item 2 or item 3, if one is set: no language, written, skipped, or failed.
 - The pseudo-code language setting is the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml`.
 - `<schemaDir>` is the folder that the schema check gives.
 - Ask the user no question about the pseudo-code language.
@@ -355,7 +355,7 @@ Do these checks in order. When the checks are done, go to section 3.
    - If the command fails, or prints another line, the result is no pseudo-code language. The rule ends.
 2. Find the default language:
    - Run `node "<schemaDir>/project-language.mjs"`.
-   - If the output is `language: none`, the result is no pseudo-code language. Write no setting, so that a later run sets the default after the repo has code. The rule ends.
+   - If the output is `language: none`, the result is no pseudo-code language, and the setting result is no language. Write no setting, so that a later run sets the default after the repo has code. Section 4 gives the no-language note. The rule ends.
    - If the output is `language: <language> <share>%`, go to item 3.
    - If the command fails, or prints another line, the result is no pseudo-code language. The rule ends.
 3. Write the default setting:
@@ -446,8 +446,9 @@ Do these checks in order. When the checks are done, go to section 3.
    - Show the change name and the path of `plan.md`.
    - If a stopped Level 1 fix changed code that you did not revert, name each file of that code.
    - Follow the moved-out outcome rule.
-   - If the setting result of the pseudo-code language rule is written, tell the user: "I set the pseudo-code language of this repo to <language>, the main programming language of the repo (<share>% of the code). The agents write the pseudo-code of `plan.md` in this language to explain how a change works, and you read and edit that pseudo-code. Set the language that you know best in `openspec/config.yaml`, under `openspec-lite.pseudo-code-language`. Set `none` to get no pseudo-code. Old plans keep their language."
-   - If the setting result is skipped, tell the user: "`openspec/config.yaml` has an `openspec-lite:` key with no `pseudo-code-language` key, so I did not write the setting. This plan uses <language>. To set the pseudo-code language, add `pseudo-code-language: <language>` under `openspec-lite:` in `openspec/config.yaml`. Set `none` to get no pseudo-code."
+   - If the setting result of the pseudo-code language rule is written, tell the user: "I set the pseudo-code language of this repo to <language>, the top programming language of the repo (<share>% of the code). The agents write the pseudo-code of `plan.md` in this language to explain how a change works, and you read and edit that pseudo-code. Set the language that you know best in `openspec/config.yaml`, under `openspec-lite.pseudo-code-language`. Set `none` to get no pseudo-code. Old plans keep their language."
+   - If the setting result is skipped, tell the user: "`pseudo-code-setting.mjs` found no pseudo-code language setting that it can read in `openspec/config.yaml`, and did not write the setting: <text after `skipped: `>. This plan uses <language>. To set the pseudo-code language, write the line `openspec-lite:` with no value, and under it the indented line `  pseudo-code-language: <language>`. Set `none` to get no pseudo-code."
+   - If the setting result is no language, tell the user: "The pseudo-code language of this repo is not set, and the git files of the repo hold no programming language, so this plan has no pseudo-code. To get pseudo-code, set `openspec-lite.pseudo-code-language` in `openspec/config.yaml`."
    - If a command of the pseudo-code language rule failed, or printed another line, show the command and the error text. Say that `plan.md` has no pseudo-code comment, or say which language the pseudo-code comment names.
    - If you added the pseudo-code comment, and the setting result is not written and not skipped, name the pseudo-code language, and say that the pseudo-code language comes from `openspec/config.yaml`, or from `project-language.mjs` when the write failed.
    - If you added the pseudo-code comment, tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code in this plan.

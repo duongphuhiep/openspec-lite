@@ -1,23 +1,22 @@
-// Usage: node project-language.mjs [dir]
-// Finds the top programming language of the git files under <dir> (default: the current folder), by bytes, as GitHub Linguist does.
+// Usage: node project-language.mjs
+// Finds the top programming language of the git files under the current folder, by bytes, as GitHub Linguist does.
 // Output: one line, "language: <name> <share>%" or "language: none". <share> is the rounded percent of the counted bytes.
 // It prints "language: none" also when git fails, for example with no git repo. It always exits with code 0.
 // It uses only Node and git, and no network.
 import { spawnSync } from "node:child_process";
-import { statSync } from "node:fs";
-import { join } from "node:path";
+import { lstatSync } from "node:fs";
 
 // ponytail: a table of the common programming languages, not the full Linguist list. A missing extension is not counted.
 const EXTENSIONS = {
   C: ["c"], "C#": ["cs"], "C++": ["cc", "cpp", "cxx", "c++", "hh", "hpp", "hxx"], Clojure: ["clj", "cljs", "cljc"],
   Crystal: ["cr"], Dart: ["dart"], Elixir: ["ex", "exs"], Erlang: ["erl"], "F#": ["fs", "fsx"], Go: ["go"],
   Groovy: ["groovy"], Haskell: ["hs"], Java: ["java"], JavaScript: ["js", "mjs", "cjs", "jsx"], Julia: ["jl"],
-  Kotlin: ["kt", "kts"], Lua: ["lua"], Nim: ["nim"], OCaml: ["ml", "mli"], PHP: ["php"], Perl: ["pm"],
+  Kotlin: ["kt", "kts"], Lua: ["lua"], Nim: ["nim"], "Objective-C": ["mm"], OCaml: ["ml", "mli"], PHP: ["php"], Perl: ["pm"],
   PowerShell: ["ps1", "psm1"], Python: ["py"], R: ["r"], Ruby: ["rb"], Rust: ["rs"], Scala: ["scala"],
   Shell: ["sh", "bash", "zsh"], Solidity: ["sol"], Swift: ["swift"], TypeScript: ["ts", "tsx", "mts", "cts"],
   "Visual Basic .NET": ["vb"], Zig: ["zig"],
 };
-// An ambiguous extension has more than one candidate language.
+// An ambiguous extension has more than one candidate language. The first candidate is the default.
 const AMBIGUOUS = { h: ["C", "C++", "Objective-C"], m: ["Objective-C", "MATLAB"], pl: ["Perl", "Prolog"], v: ["Verilog", "Coq"] };
 const BY_EXTENSION = Object.fromEntries(Object.entries(EXTENSIONS).flatMap(([lang, exts]) => exts.map((e) => [e, [lang]])));
 Object.assign(BY_EXTENSION, AMBIGUOUS);
@@ -31,8 +30,7 @@ const skipPath = (path) => {
   return parts.some((p) => p.startsWith(".") || SKIP_SEGMENTS.has(p)) || /\.min\.[^./]+$/.test(path);
 };
 
-const dir = process.argv[2] ?? ".";
-const git = (args, input) => spawnSync("git", args, { cwd: dir, encoding: "utf8", input, maxBuffer: 1 << 30 });
+const git = (args, input) => spawnSync("git", args, { encoding: "utf8", input, maxBuffer: 1 << 30 });
 
 function main() {
   const ls = git(["ls-files", "-z"]);
@@ -68,13 +66,13 @@ function main() {
       candidates = dot > 0 ? BY_EXTENSION[base.slice(dot + 1).toLowerCase()] : undefined;
       if (!candidates) continue;
     }
-    let size;
+    let stat;
     try {
-      size = statSync(join(dir, path)).size;
+      stat = lstatSync(path);
     } catch {
       continue; // a tracked file that is deleted in the work tree
     }
-    files.push({ candidates, size });
+    if (stat.isFile()) files.push({ candidates, size: stat.size }); // not a symlink and not a submodule
   }
 
   const count = (pick) => {
@@ -92,7 +90,9 @@ function main() {
   // Run 1 does not count an ambiguous extension.
   const ranking = count(() => null).map(([lang]) => lang);
   // Run 2 counts an ambiguous extension as the most popular language of run 1 that is one of its candidates.
-  const result = count((candidates) => ranking.find((lang) => candidates.includes(lang)) ?? null);
+  // If run 1 has none of its candidates, run 2 counts the extension as its first candidate.
+  // ponytail: in an Objective-C repo with no .mm file, .h falls back to C. Add content heuristics, as Linguist has, if that matters.
+  const result = count((candidates) => ranking.find((lang) => candidates.includes(lang)) ?? candidates[0]);
   if (result.length === 0) return null;
   const all = result.reduce((sum, [, bytes]) => sum + bytes, 0);
   return `${result[0][0]} ${Math.round((100 * result[0][1]) / all)}%`;

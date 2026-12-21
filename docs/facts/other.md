@@ -37,3 +37,12 @@ Verified facts about tools that have no file of their own in `docs/facts/`, with
 - The README says: "Don't alter existing information in an ADR. Instead, amend the ADR by adding new information, or supersede the ADR by creating a new ADR."
 - The README also says: "In practice, mutability has worked better for our teams." Those teams add new information to the existing ADR, with a date stamp.
 - The README does not list status values such as Proposed, Accepted, Superseded, or Deprecated.
+
+---
+
+## GitHub Linguist: Language Stats
+
+- Linguist computes the language percentages of a repo from the bytes of code of each language. Source: https://github.com/github-linguist/linguist/blob/main/docs/how-linguist-works.md, read 2026-12-21.
+- Linguist excludes binary data, vendored code, generated code, documentation, and the `data` and `prose` languages, for example SQL and Markdown. Source: the same page.
+- The `.gitattributes` attributes `linguist-vendored`, `linguist-generated`, and `linguist-documentation` exclude a file from the stats. `-linguist-vendored` un-vendors a path that Linguist vendors by default, for example `jquery.js -linguist-vendored`. `linguist-language=<name>` classifies the file as `<name>` in the stats. Source: https://github.com/github-linguist/linguist/blob/main/docs/overrides.md, read 2026-12-21.
+- The 2 pages do not say how Linguist counts symlinks and submodules.

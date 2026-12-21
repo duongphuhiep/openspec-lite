@@ -1,7 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,8 +62,23 @@ test("a .h file counts as the most popular candidate of run 1, not only the top 
   assert.equal(run(repo({ "a.go": 100, "b.cpp": 50, "c.h": 100 })), "language: C++ 60%\n");
 });
 
-test("a .h file in a Go repo is not counted", () => {
-  assert.equal(run(repo({ "a.go": 10, "b.h": 1000 })), "language: Go 100%\n");
+test("an ambiguous extension with no candidate in run 1 counts as its first candidate", () => {
+  assert.equal(run(repo({ "a.go": 10, "b.h": 1000 })), "language: C 99%\n");
+  assert.equal(run(repo({ "a.pl": 500, "setup.sh": 50 })), "language: Perl 91%\n");
+  // .m falls back to Objective-C, and .h falls back to C.
+  assert.equal(run(repo({ "a.m": 300, "a.h": 100, "b.py": 10 })), "language: Objective-C 73%\n");
+  assert.equal(run(repo({ "lib.h": 100 })), "language: C 100%\n");
+});
+
+test("a .mm file counts as Objective-C", () => {
+  assert.equal(run(repo({ "a.mm": 100, "b.py": 10 })), "language: Objective-C 91%\n");
+});
+
+test("a symlink is not counted", () => {
+  const dir = repo({ "a.py": 10 }, { "big.js": 1000 });
+  symlinkSync("big.js", join(dir, "link.js"));
+  spawnSync("git", ["add", "link.js"], { cwd: dir });
+  assert.equal(run(dir), "language: Python 100%\n");
 });
 
 test("a linguist-language override wins over the extension", () => {

@@ -38,7 +38,7 @@ test("the write keeps the other keys and comments byte for byte, with the block 
 });
 
 test("a config.yaml that already has an openspec-lite: key does not change", () => {
-  for (const old of ["openspec-lite:\n  other: 1\n", "openspec-lite: { pseudo-code-language: Go }\n"]) {
+  for (const old of ["openspec-lite:\n  other: 1\n", "openspec-lite: { pseudo-code-language: Go }\n", "\uFEFFopenspec-lite:\n  other: 1\n", '"openspec-lite":\n  other: 1\n']) {
     const file = config(old);
     assert.equal(run(file, "Go").stdout, `skipped: ${file} already has an openspec-lite: key\n`);
     assert.equal(readFileSync(file, "utf8"), old);
@@ -53,12 +53,37 @@ test("the read gives the value without quotes and comments, and missing when the
     ["openspec-lite:\n  other: 1\npseudo-code-language: Go\n", "missing"],
     ["schema: plan-lite\n", "missing"],
     ["openspec-lite:\n  pseudo-code-language:\n", "missing"],
+    ["openspec-lite:\n  pseudo-code-language:   # set later\n", "missing"],
+    ["openspec-lite:\n  pseudo-code-language: \"F# # x\"  # mine\n", "F# # x"],
+    ["openspec-lite:\n  pseudo-code-language: F#\n", "F#"],
+    ["openspec-lite:\n# my comment\n\n  pseudo-code-language: Go\n", "Go"],
+    ["\uFEFFopenspec-lite:\n  pseudo-code-language: Go\n", "Go"],
+    ["openspec-lite:\r\n  pseudo-code-language: Go\r\n", "Go"],
+    ["openspec-lite:\n  pseudo-code-language: None\n", "none"],
+    ["openspec-lite:\n  pseudo-code-language: null\n", "missing"],
+    ["openspec-lite:\n  pseudo-code-language: ~\n", "missing"],
   ];
   for (const [text, value] of cases) assert.equal(run(config(text)).stdout, `setting: ${value}\n`, text);
 });
 
-test("no argument is a usage error", () => {
+test("a config.yaml with a YAML document end line does not change", () => {
+  const old = "schema: plan-lite\n...\n";
+  const file = config(old);
+  assert.equal(run(file, "Go").stdout, `skipped: ${file} has a YAML document end line\n`);
+  assert.equal(readFileSync(file, "utf8"), old);
+});
+
+test("the write keeps the CRLF line ends of the file", () => {
+  const file = config("schema: plan-lite\r\n");
+  assert.equal(run(file, "Go").stdout, "written: Go\n");
+  const text = readFileSync(file, "utf8");
+  assert.equal(text.replace(/\r\n/g, "").includes("\n"), false);
+  assert.equal(run(file).stdout, "setting: Go\n");
+});
+
+test("no argument or an empty language is a usage error", () => {
   assert.equal(run().status, 2);
+  assert.equal(run(config(), "").status, 2);
 });
 
 test("a write to a folder that does not exist is a file system error", () => {

@@ -31,9 +31,9 @@ function bytesPerLanguage(countAmbiguous) {
 const ranking = rankByBytes(bytesPerLanguage(() => null))   // the most popular language first; an exact tie in alphabetic order
 
 // run 2: count an ambiguous extension as the most popular language of run 1 that is one of its candidates,
-// for example .h as C when C is the first match; if no language of run 1 matches, do not count the file
+// for example .h as C when C is the first match; if no language of run 1 matches, count the first candidate
 const result = topLanguage(bytesPerLanguage(candidates =>
-  ranking.find(language => candidates.includes(language)) ?? null))
+  ranking.find(language => candidates.includes(language)) ?? candidates[0]))
 
 // take the top language, also when two languages are close in the byte share
 return result   // null when the repo has no programming language, or when git fails

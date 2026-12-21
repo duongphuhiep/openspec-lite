@@ -1,7 +1,7 @@
 # plan-pseudo-code Specification
 
 ## Purpose
-How the openspec-lite skills write pseudo-code in `plan.md` of a coding project, and how archive and upgrade keep the pseudo-code blocks.
+How the openspec-lite skills write pseudo-code in `plan.md` when the repo has a pseudo-code language, and how archive and upgrade keep the pseudo-code blocks.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ When propose finds a pseudo-code language, propose SHALL add one pseudo-code gui
 In a plan with the pseudo-code comment, the agent SHALL write an item of `plan.md` with pseudo-code where pseudo-code explains the item better than prose, for example an algorithm, the steps of a process, or data. The agent SHALL write no pseudo-code where prose is better. A block SHALL state only what the text of its items states. With no pseudo-code comment, an agent SHALL write no new pseudo-code block.
 
 #### Scenario: A retry algorithm
-- **WHEN** `README.md` says that the repo is a TypeScript project, and the request describes a retry algorithm
+- **WHEN** the pseudo-code language is TypeScript, and the request describes a retry algorithm
 - **THEN** `plan.md` writes the retry steps in a pseudo-code block
 
 #### Scenario: A one-line constraint
@@ -77,15 +77,16 @@ if (failed(setting)) {
 } else if (setting) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
-  const { language, share } = run("project-language.mjs")   // see Default language detection
+  const { language, share } = run("project-language.mjs")   // see Requirement: Output of project-language.mjs
   if (failed(language) || !language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
+    tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {
     const write = run("pseudo-code-setting.mjs", language)   // a script writes the key, never the LLM
     if (write === "written") {
       tellUserOnce(fixedMessage(language, share, "openspec/config.yaml"))
-    } else if (write === "skipped") {  // an openspec-lite: key with no readable pseudo-code-language
-      tellUser(skippedNote(language))  // no write; the user adds the key by hand
+    } else if (write === "skipped") {  // an openspec-lite: key with no readable value, or a YAML document end line
+      tellUser(skippedNote(language))  // no write; the note gives the reason and the block form of the key
     }                                  // a failed write: only the error in the summary
     addPseudoCodeComment(language)     // in each case of the write
   }
@@ -101,7 +102,7 @@ if (failed(setting)) {
 - **THEN** `plan.md` has no pseudo-code comment and no pseudo-code block
 
 ### Requirement: Default pseudo-code language
-If the setting is missing, propose SHALL take the top programming language of `project-language.mjs`, and a script SHALL write the key, never the LLM. Propose SHALL tell the user once, only in the run that writes the default: the language and its share of the code, what the pseudo-code is for, the key to edit, a suggestion to set the language that the user knows best, the value `none`, and that old plans keep their language. If the repo has no programming language, propose SHALL write no setting and no pseudo-code comment, so that a later run sets the default after the repo has code.
+If the setting is missing, propose SHALL take the top programming language of `project-language.mjs`, and a script SHALL write the key, never the LLM. Propose SHALL tell the user once, only in the run that writes the default: the language and its share of the code, what the pseudo-code is for, the key to edit, a suggestion to set the language that the user knows best, the value `none`, and that old plans keep their language. If the repo has no programming language, propose SHALL write no setting and no pseudo-code comment, so that a later run sets the default after the repo has code. Propose SHALL then tell the user that this plan has no pseudo-code, and how to set the key to get pseudo-code.
 
 ```javascript-pseudo-code
 // propose, before it fills plan.md; no question about the language
@@ -115,15 +116,16 @@ if (failed(setting)) {
 } else if (setting) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
-  const { language, share } = run("project-language.mjs")   // see Default language detection
+  const { language, share } = run("project-language.mjs")   // see Requirement: Output of project-language.mjs
   if (failed(language) || !language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
+    tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {
     const write = run("pseudo-code-setting.mjs", language)   // a script writes the key, never the LLM
     if (write === "written") {
       tellUserOnce(fixedMessage(language, share, "openspec/config.yaml"))
-    } else if (write === "skipped") {  // an openspec-lite: key with no readable pseudo-code-language
-      tellUser(skippedNote(language))  // no write; the user adds the key by hand
+    } else if (write === "skipped") {  // an openspec-lite: key with no readable value, or a YAML document end line
+      tellUser(skippedNote(language))  // no write; the note gives the reason and the block form of the key
     }                                  // a failed write: only the error in the summary
     addPseudoCodeComment(language)     // in each case of the write
   }
@@ -140,10 +142,10 @@ if (failed(setting)) {
 
 #### Scenario: A repo with only documents
 - **WHEN** the repo holds only `.md`, `.html`, and `.json` files
-- **THEN** propose writes no setting, and `plan.md` has no pseudo-code comment
+- **THEN** propose writes no setting, `plan.md` has no pseudo-code comment, and the summary gives the no-language note
 
 ### Requirement: Skipped or failed setting
-If `openspec/config.yaml` has a top-level `openspec-lite:` key with no readable `pseudo-code-language` value, for example in the flow form `{...}`, propose SHALL write no setting, SHALL use the detected language for the plan, and SHALL tell the user to add the key by hand. If a script fails, or prints another line, propose SHALL go on and show the command and the error text, because pseudo-code is a help and not a part of the plan. A failed read or detection gives no pseudo-code comment. A failed write still gives the comment for the detected language.
+If `openspec/config.yaml` has a top-level `openspec-lite:` key with no readable `pseudo-code-language` value, for example in the flow form `{...}`, or has a YAML document end line `...`, propose SHALL write no setting, SHALL use the detected language for the plan, and SHALL tell the user the reason and the block form of the key. An append SHALL never make a duplicate `openspec-lite:` key or a second YAML document, because OpenSpec 1.14.2 then ignores the whole `config.yaml`. If a script fails, or prints another line, propose SHALL go on and show the command and the error text, because pseudo-code is a help and not a part of the plan. A failed read or detection gives no pseudo-code comment. A failed write still gives the comment for the detected language.
 
 #### Scenario: An openspec-lite key with another setting
 - **WHEN** `openspec/config.yaml` has `openspec-lite:` with only the key `other: 1`
@@ -176,9 +178,9 @@ function bytesPerLanguage(countAmbiguous) {
 const ranking = rankByBytes(bytesPerLanguage(() => null))   // the most popular language first; an exact tie in alphabetic order
 
 // run 2: count an ambiguous extension as the most popular language of run 1 that is one of its candidates,
-// for example .h as C when C is the first match; if no language of run 1 matches, do not count the file
+// for example .h as C when C is the first match; if no language of run 1 matches, count the first candidate
 const result = topLanguage(bytesPerLanguage(candidates =>
-  ranking.find(language => candidates.includes(language)) ?? null))
+  ranking.find(language => candidates.includes(language)) ?? candidates[0]))
 
 // take the top language, also when two languages are close in the byte share
 return result   // null when the repo has no programming language, or when git fails
@@ -193,8 +195,8 @@ return result   // null when the repo has no programming language, or when git f
 - **THEN** the first count ranks Python then C, the `.h` file counts as C, and the script prints `language: C 69%`
 
 #### Scenario: An ambiguous extension with no candidate in the first count
-- **WHEN** the repo has only `.go` files and a `.h` file
-- **THEN** the `.h` file is not counted
+- **WHEN** the repo has only `.pl` Perl scripts and a smaller `.sh` file
+- **THEN** the `.pl` files count as Perl, the first candidate of `.pl`, and the script prints `language: Perl <share>%`
 
 #### Scenario: An exact tie
 - **WHEN** Go and Rust have the same byte count

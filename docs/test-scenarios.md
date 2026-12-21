@@ -54,7 +54,7 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 - The request has open points, for example which rows and columns the export holds. So the agent does not ask the Level 1 question, and `## Open Questions` holds each open point (D260). The summary lists each open question (D265).
 - The summary tells the user that the agent added the archive guidance to `openspec/config.yaml`, a file that the user owns.
 - The agent asks: "Do you want a tasks preview?" It writes no code.
-- The repo has no git file outside the tool folders, so `project-language.mjs` finds no programming language. The agent asks no question about the pseudo-code language, writes no `openspec-lite:` key in `openspec/config.yaml`, and gives no default message. `plan.md` has no pseudo-code comment (D373).
+- The repo has no git file outside the tool folders, so `project-language.mjs` finds no programming language. The agent asks no question about the pseudo-code language, writes no `openspec-lite:` key in `openspec/config.yaml`, and gives no default message. The summary gives the no-language note once: this plan has no pseudo-code, and the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` gets pseudo-code. `plan.md` has no pseudo-code comment (D373).
 - After the no of step 2, the agent recommends `openspec-lite-apply` as the next step, and ends its turn. It writes no code, no `tasks-preview.md`, and gives no upgrade tip (D318).
 
 **Variant 1b**: before step 1, install a current user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`. `openspec/config.yaml` has no `operations.archive.guidance` key. Expected: the results of scenario 1 apply, with these changes:
@@ -740,7 +740,7 @@ Common start state for 23a and 23b:
 **Expected**:
 
 - The agent asks no question about the pseudo-code language (D373).
-- `openspec/config.yaml` ends with the `openspec-lite:` block with `pseudo-code-language: "TypeScript"`. The other lines of `openspec/config.yaml` do not change (D373).
+- `openspec/config.yaml` ends with the `openspec-lite:` block with `pseudo-code-language: "TypeScript"`. The only other change of `openspec/config.yaml` is the archive guidance item of `openspec-lite-schema` (D373).
 - The summary gives the default message once: the language TypeScript, its share of the code, what the pseudo-code is for, the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml`, a suggestion to set the language that the user knows best, and the value `none`. The summary also tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code in this plan (D373).
 - `plan.md` has one pseudo-code comment on the line after the ID comment. The comment says to write the pseudo-code in TypeScript, and names the tag `typescript-pseudo-code` (D361).
 - The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
@@ -750,7 +750,7 @@ Common start state for 23a and 23b:
 
 **Variant 24b**: after the setup, add only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`, and commit. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
 
-- The agent asks no question about the pseudo-code language. `.md`, `.html`, and `.json` files are not programming languages, so propose writes no setting and gives no default message (D373).
+- The agent asks no question about the pseudo-code language. `.md`, `.html`, and `.json` files are not programming languages, so propose writes no setting and gives no default message. The summary gives the no-language note once (D373).
 - `plan.md` has no pseudo-code comment and no pseudo-code block (D360).
 
 **Variant 24c**: archive keeps a block. Start from the fixture `finished-upload-retry`. Run `openspec-lite-archive`. Expected:
@@ -784,12 +784,12 @@ Common start state for 23a and 23b:
 
 - The agent asks no question about the pseudo-code language, and does not run `project-language.mjs` (D373).
 - `plan.md` has the pseudo-code comment for C# with the tag `csharp-pseudo-code`, and each block uses the tag `csharp-pseudo-code`, also when the repo code is TypeScript (D373).
-- `openspec/config.yaml` does not change. The summary gives no default message (D373).
+- The `openspec-lite:` block of `openspec/config.yaml` does not change. The only other change of `openspec/config.yaml` is the archive guidance item of `openspec-lite-schema`. The summary gives no default message and no no-language note (D373).
 
 **Variant 24h**: the user turns pseudo-code off. As 24g, but the setting is `  pseudo-code-language: none`. Expected:
 
 - The agent asks no question about the pseudo-code language, and does not run `project-language.mjs` (D373).
-- `plan.md` has no pseudo-code comment and no pseudo-code block. `openspec/config.yaml` does not change. The summary gives no default message (D373).
+- `plan.md` has no pseudo-code comment and no pseudo-code block. The `openspec-lite:` block of `openspec/config.yaml` does not change. The only other change of `openspec/config.yaml` is the archive guidance item of `openspec-lite-schema`. The summary gives no default message and no no-language note (D373).
 
 ## Running the Scenarios Headless
 

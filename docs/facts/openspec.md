@@ -199,6 +199,7 @@ The CLI looks for `<name>/schema.yaml` in this order:
 
 - If `config.yaml` has two top-level `operations:` keys, the `openspec instructions` commands print "Warning: could not parse .../openspec/config.yaml (Map keys must be unique ...); ignoring it."
 - OpenSpec then ignores the whole file, also `context` and `rules`, not only `operations`.
+- The same happens with a duplicate `openspec-lite:` key, and with a second YAML document after a `...` line: 1.14.2 prints "Warning: could not parse ... (Source contains multiple documents ...); ignoring it." Source: test on 1.14.2, 2026-12-21, in a temp repo.
 
 **Warnings show only in `instructions`**: `openspec list` prints no config warning, in 1.9.0 and 1.14.2. Use `openspec instructions <artifact> --change <name> --json` to see the warnings.
 

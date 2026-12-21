@@ -23,15 +23,16 @@ if (failed(setting)) {
 } else if (setting) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
-  const { language, share } = run("project-language.mjs")   // see Default language detection
+  const { language, share } = run("project-language.mjs")   // see the ADR 2026-12-21-default-pseudo-code-language-from-project-language-mjs.md
   if (failed(language) || !language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
+    tellUser(noLanguageNote())       // how to set the key to get pseudo-code
   } else {
     const write = run("pseudo-code-setting.mjs", language)   // a script writes the key, never the LLM
     if (write === "written") {
       tellUserOnce(fixedMessage(language, share, "openspec/config.yaml"))
-    } else if (write === "skipped") {  // an openspec-lite: key with no readable pseudo-code-language
-      tellUser(skippedNote(language))  // no write; the user adds the key by hand
+    } else if (write === "skipped") {  // an openspec-lite: key with no readable value, or a YAML document end line
+      tellUser(skippedNote(language))  // no write; the note gives the reason and the block form of the key
     }                                  // a failed write: only the error in the summary
     addPseudoCodeComment(language)     // in each case of the write
   }

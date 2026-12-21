@@ -28,8 +28,12 @@ _Avoid_: Tool fact, finding
 A fenced block in a plan that has the pseudo-code comment, with the tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the pseudo-code language, for example `csharp` for C#. It writes an item, for example an algorithm, the steps of a process, or data, with the keywords of the pseudo-code language mixed with natural language. Its symbol names can differ from the real code. Archive and upgrade copy it unchanged, except the `plan.md` IDs (D360, D362).
 _Avoid_: Code snippet, sample code
 
+**Pseudo-code comment**:
+The HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`, on the line after the ID comment. Propose writes it only when propose finds a pseudo-code language. It names the pseudo-code language and the tag of the pseudo-code blocks, and pins the language of that plan (D361, D373).
+_Avoid_: Language comment
+
 **Pseudo-code language**:
-The programming language of the pseudo-code blocks of a plan. The key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets it. If the key is missing, propose sets the top programming language of the repo as the default. The value `none` turns pseudo-code off. The pseudo-code comment of each `plan.md` pins the language of that plan (D373).
+The programming language of the pseudo-code blocks of a plan. The key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets it. If the key is missing, propose sets the top programming language of the repo as the default. If `openspec/config.yaml` has an `openspec-lite:` key with no readable value, propose writes no setting, and uses the top programming language only for that plan. The value `none` turns pseudo-code off. The pseudo-code comment of each `plan.md` pins the language of that plan (D373).
 _Avoid_: Main language, project language
 
 **Shared pseudo-code block**:
