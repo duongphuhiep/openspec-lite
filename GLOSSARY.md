@@ -25,8 +25,12 @@ A fact that needs one of these to find: an answer of the user; a run or a test r
 _Avoid_: Tool fact, finding
 
 **Pseudo-code block**:
-A fenced block in a plan of a coding project, with the tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the main language, for example `csharp` for C#. It writes an item, for example an algorithm, the steps of a process, or data, with the keywords of the main language mixed with natural language. Its symbol names can differ from the real code. Archive and upgrade copy it unchanged, except the `plan.md` IDs (D360, D362).
+A fenced block in a plan that has the pseudo-code comment, with the tag `<tag>-pseudo-code`, where `<tag>` is the lowercase name of the pseudo-code language, for example `csharp` for C#. It writes an item, for example an algorithm, the steps of a process, or data, with the keywords of the pseudo-code language mixed with natural language. Its symbol names can differ from the real code. Archive and upgrade copy it unchanged, except the `plan.md` IDs (D360, D362).
 _Avoid_: Code snippet, sample code
+
+**Pseudo-code language**:
+The programming language of the pseudo-code blocks of a plan. The key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets it. If the key is missing, propose sets the top programming language of the repo as the default. The value `none` turns pseudo-code off. The pseudo-code comment of each `plan.md` pins the language of that plan (D373).
+_Avoid_: Main language, project language
 
 **Shared pseudo-code block**:
 A pseudo-code block that more than one item of a plan uses, under a `#### <title>` heading. It is in `### How it works` under `## Background`, or in the first item that uses it, or, after an upgrade, in `## Context` of `design.md`. Each item that uses it names the heading (D360, D362).

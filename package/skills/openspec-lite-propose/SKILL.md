@@ -175,7 +175,7 @@ Do these checks in order. When the checks are done, go to section 3.
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
-   Shipped schema version: 10
+   Shipped schema version: 11
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.
@@ -244,9 +244,9 @@ Do these checks in order. When the checks are done, go to section 3.
    - Input: the request, the answers of the user, the outcomes that stay in this change, and the list of open points of section 1.
    - Output: `openspec/changes/<name>/plan.md`.
    - Propose can edit each section of `plan.md`, also `## Background`.
-   - Before you fill `plan.md`, find the project type with the project type rule.
-   - If the project type rule gives a coding project, add the pseudo-code comment on the line after the ID comment of `plan.md`.
-   - If the project type rule gives "not a coding project" or "not sure", add no pseudo-code comment. If the result is "not sure", section 4 asks the project type question.
+   - Before you fill `plan.md`, find the pseudo-code language with the pseudo-code language rule.
+   - If the pseudo-code language rule gives a pseudo-code language, add the pseudo-code comment on the line after the ID comment of `plan.md`.
+   - If the pseudo-code language rule gives no pseudo-code language, add no pseudo-code comment.
    - Fill only what is known. Leave the other sections empty.
    - Write `## Goal` with the goal rule, from the outcomes that stay in this change.
    - Record each open point of the list in `## Open Questions` with the question rule.
@@ -270,7 +270,7 @@ Do these checks in order. When the checks are done, go to section 3.
 
 ### Question rule
 
-- Outside the Level 1 fix, propose decides no open point, and reads the code only for the split check, for the Level 1 test, for the project type rule, and to answer a question of the user.
+- Outside the Level 1 fix, propose decides no open point, and reads the code only for the split check, for the Level 1 test, and to answer a question of the user.
 - Record each open point as an open question in `## Open Questions`. The tasks preview tries to decide the open question later.
 - If the user says to keep a question open, end the text of the question with "(kept open by the user)".
 - Add the "(kept open by the user)" marker only when the user says to keep the question open.
@@ -335,40 +335,45 @@ Do these checks in order. When the checks are done, go to section 3.
 - You can use the `plan.md` IDs in `plan.md` and in your reply to the user, for example in the summary.
 - In another file, a code comment, or a commit message, refer to an item by its title, or a short form of its text, with the change name.
 
-### Project type rule
+### Pseudo-code language rule
 
-- Input: `CLAUDE.md`, `README.md`, and the project docs of the repo, and the file list of the repo.
-- Read the files of the OpenSpec root first. If the OpenSpec root is not the git root, then read the files of the git root. If the 2 roots give different results, use the result of the OpenSpec root.
-- Output: one of three results: a coding project with its main language, "not a coding project", or "not sure".
-- Search `CLAUDE.md`, `README.md`, and the project docs for the tech stack of the project.
-- If the docs name exactly one main programming language, the result is a coding project. The main language is that language.
-- If the docs name more than one programming language, and name no main language, the result is "not sure".
-- If the docs name no tech stack, guess the result from the file list.
-- In the file list, skip `.git/`, `openspec/`, `node_modules/`, `apm_modules/`, `.apm-local/`, and the folders of the agent harness, for example `.claude/`. Also skip `apm.yml`, `apm.lock.yaml`, and each file with a name that starts with a dot, for example `.gitignore`. These folders and files hold tool files, not project files.
-- If the file list has no file left after the skip, the result is "not sure".
-- If the repo holds mainly `.md`, `.html`, and `.json` files, the result is "not a coding project".
-- If the repo holds mainly the source files of one programming language, the result is a coding project. The main language is that language.
-- If you are not sure of the project type, or not sure of the main language, the result is "not sure".
-- The project type question is: "Is this repo a coding project, and which programming language is its main language?"
-- The project type question is a step question of the answer rule.
-- If the user answers that the repo is a coding project with one main language, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite each item of `plan.md` where pseudo-code fits, with the pseudo-code rule. The answer allows a change of the form of an item, not of its content. Keep the meaning of each item, also of a decision with no 🤖.
-- If the user answers that the repo is not a coding project, add no pseudo-code comment, and write no pseudo-code.
-- If the user answers that the repo is a coding project, but names no language, or names more than one language and no main language, ask for the main language. End your turn, and wait for the answer.
-- Add no pseudo-code comment before the user names one main language. Do not run the tasks preview before the answer to the main language question.
-- If the answer to the main language question names one main language, add the pseudo-code comment on the line after the ID comment of `plan.md`. Then rewrite the items as for an answer to the project type question.
-- If the answer to the main language question names no single main language, handle the answer as no answer to the project type question.
-- If you ask the main language question, ask no other question in that reply. If no tasks-preview answer exists, ask the tasks-preview question in the reply after the main language answer.
-- If the user gives no answer to the project type question, add no pseudo-code comment. Do not ask the project type question again in this session.
+- Input: `openspec/config.yaml`, and the output of `pseudo-code-setting.mjs` and `project-language.mjs`.
+- Output: the pseudo-code language, or no pseudo-code language. Section 4 also gets the setting result of item 3, if item 3 runs: written, skipped, or failed.
+- The pseudo-code language setting is the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml`.
+- `<schemaDir>` is the folder that the schema check gives.
+- Ask the user no question about the pseudo-code language.
+- Do not edit `openspec/config.yaml` yourself. Only `pseudo-code-setting.mjs` writes the setting.
+- Do not read the docs or the file list of the repo to find the language. `project-language.mjs` finds the default.
+- Run each command of this rule alone, from the OpenSpec root.
+- If a command of this rule fails, or prints another line than the lines that its item names, do not stop. Keep the command and the error text for the summary of section 4.
+
+1. Read the setting:
+   - Run `node "<schemaDir>/pseudo-code-setting.mjs" openspec/config.yaml`.
+   - If the output is `setting: none`, the result is no pseudo-code language. The rule ends.
+   - If the output is `setting: missing`, go to item 2.
+   - If the output is `setting: <value>`, and `<value>` is not `none` and not `missing`, the pseudo-code language is `<value>`. The rule ends.
+   - If the command fails, or prints another line, the result is no pseudo-code language. The rule ends.
+2. Find the default language:
+   - Run `node "<schemaDir>/project-language.mjs"`.
+   - If the output is `language: none`, the result is no pseudo-code language. Write no setting, so that a later run sets the default after the repo has code. The rule ends.
+   - If the output is `language: <language> <share>%`, go to item 3.
+   - If the command fails, or prints another line, the result is no pseudo-code language. The rule ends.
+3. Write the default setting:
+   - Run `node "<schemaDir>/pseudo-code-setting.mjs" openspec/config.yaml "<language>"`, with the `<language>` of item 2.
+   - In each case of item 3, the pseudo-code language is the `<language>` of item 2.
+   - If the output is `written: <language>`, the setting result is written. Section 4 gives the default message.
+   - If the output starts with `skipped:`, the setting result is skipped. Section 4 gives the skipped note.
+   - If the command fails, or prints another line, the setting result is failed.
 
 ### Pseudo-code comment
 
 - The pseudo-code comment is a guidance comment of `plan.md`. Propose, the tasks preview, and apply follow the comment with the pseudo-code rule when they edit `plan.md`.
-- `<language>` is the main language of the project.
-- `<tag>` is the lowercase name of the main language. Write `#` as `sharp` and `+` as `p`. Remove each space and each other symbol. For example, write `go` for Go, `typescript` for TypeScript, `csharp` for C#, and `cpp` for C++.
+- `<language>` is the pseudo-code language that the pseudo-code language rule gives.
+- `<tag>` is the lowercase name of the pseudo-code language. Write `#` as `sharp` and `+` as `p`. Remove each space and each other symbol. For example, write `go` for Go, `typescript` for TypeScript, `csharp` for C#, and `cpp` for C++.
 - Write the pseudo-code comment in this exact form. Replace only `<language>` and `<tag>`. Keep `<title>` as written.
 
   ```markdown
-  <!-- Pseudo-code: this is a <language> project. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If more than one item uses one block, give the block a "#### <title>" heading, and name the heading in each item that uses the block. Put that block in "### How it works" under "## Background" if you can edit "## Background", else in the first item that uses the block. Write no pseudo-code where prose is better. -->
+  <!-- Pseudo-code: write the pseudo-code in <language>. Where pseudo-code explains an item better than prose, write the item with pseudo-code, for example an algorithm, the steps of a process, or data. Use the keywords of <language>, mixed with natural language. Tag each block <tag>-pseudo-code. The symbol names can differ from the real code. A block can replace a schema drawing, or complement it. If more than one item uses one block, give the block a "#### <title>" heading, and name the heading in each item that uses the block. Put that block in "### How it works" under "## Background" if you can edit "## Background", else in the first item that uses the block. Write no pseudo-code where prose is better. -->
   ```
 
 ### Contradiction rule
@@ -393,14 +398,13 @@ Do these checks in order. When the checks are done, go to section 3.
 ### Pseudo-code rule
 
 - The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
-- The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
+- The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only when propose finds a pseudo-code language.
 - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
 - A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
 - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
 - A section that you can edit is a section that the rules that you follow now let you edit.
 - An item that you can edit is an item in a section that you can edit, and not a decision with no 🤖. You can edit a decision with no 🤖 only when the user tells you to change that decision.
 - An item that you add in this run is an item that you can edit.
-- After an answer to the project type question, you can change the form of a decision with no 🤖, but not its meaning.
 - "You can edit the block" means that you can edit the section and the item that hold the block.
 - The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
 - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
@@ -413,7 +417,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - If no item uses a shared pseudo-code block any more, and you can edit the block, remove the block.
 - If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
 - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
-- The main language is the language that the pseudo-code comment names. Do not find the language again.
+- The pseudo-code language is the language that the pseudo-code comment names. Do not find the language again.
 - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
 - Use pseudo-code for an algorithm, the steps of a process, or data.
 - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
@@ -421,7 +425,7 @@ Do these checks in order. When the checks are done, go to section 3.
 - If the steps of one process are in more than one item, write the process once, in one shared pseudo-code block. Name the heading of the block in each item that holds a step of the process.
 - A block states only what the text of its items states. Do not add a step, a branch, or a value in a block. Record each other choice with the question rule and the decision rule.
 - A pseudo-code block can replace a schema drawing, or complement the drawing.
-- Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
+- Use the keywords of the pseudo-code language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
 - Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
 - Use symbol names that express the idea. The names can differ from the names in the real code.
 - Do not invent a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`). A real name that the item text states, for example the key `F1`, is correct.
@@ -442,11 +446,14 @@ Do these checks in order. When the checks are done, go to section 3.
    - Show the change name and the path of `plan.md`.
    - If a stopped Level 1 fix changed code that you did not revert, name each file of that code.
    - Follow the moved-out outcome rule.
-   - If you added the pseudo-code comment, name the main language and the file that gave the main language. Tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code.
+   - If the setting result of the pseudo-code language rule is written, tell the user: "I set the pseudo-code language of this repo to <language>, the main programming language of the repo (<share>% of the code). The agents write the pseudo-code of `plan.md` in this language to explain how a change works, and you read and edit that pseudo-code. Set the language that you know best in `openspec/config.yaml`, under `openspec-lite.pseudo-code-language`. Set `none` to get no pseudo-code. Old plans keep their language."
+   - If the setting result is skipped, tell the user: "`openspec/config.yaml` has an `openspec-lite:` key with no `pseudo-code-language` key, so I did not write the setting. This plan uses <language>. To set the pseudo-code language, add `pseudo-code-language: <language>` under `openspec-lite:` in `openspec/config.yaml`. Set `none` to get no pseudo-code."
+   - If a command of the pseudo-code language rule failed, or printed another line, show the command and the error text. Say that `plan.md` has no pseudo-code comment, or say which language the pseudo-code comment names.
+   - If you added the pseudo-code comment, and the setting result is not written and not skipped, name the pseudo-code language, and say that the pseudo-code language comes from `openspec/config.yaml`, or from `project-language.mjs` when the write failed.
+   - If you added the pseudo-code comment, tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code in this plan.
    - Go to step 2.
 2. At the end of the reply, after the summary, write the questions in one numbered list:
-   - If the project type rule gave "not sure", first ask the project type question.
-   - Then, each open question that you recorded in `plan.md`, so that the user can answer the open question.
+   - First, each open question that you recorded in `plan.md`, so that the user can answer the open question.
    - Do not ask a question that ends with "(kept open by the user)", or a question that ends with "(left to the agent by the user)".
    - Do not ask a question that the user said in this session that the user cannot answer now. Name the question as still open.
    - Last, the question: "Do you want a tasks preview?"
@@ -454,10 +461,9 @@ Do these checks in order. When the checks are done, go to section 3.
    - If the list has no question, because the request answers the tasks-preview question, follow that answer now.
    - When the user replies, first record the reply with the answer rule.
    - If you added, changed, or removed an item in `plan.md`, list each such item, with its ID.
-   - If you added the pseudo-code comment after the reply, name the main language, and say that the answer of the user gave the main language. Tell the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code.
    - If you added an outcome to the Goal, quote the new outcome. If you changed an outcome of the Goal, quote the old outcome and the new outcome.
    - The tasks-preview answer is the answer of the reply to the tasks-preview question. If the reply does not answer the tasks-preview question, the tasks-preview answer is the answer of an earlier reply of this session, and else the answer of the request.
    - Then, if the tasks-preview answer is yes, run the `openspec-lite-tasks-preview` skill. Give `<name>` and the OpenSpec root in the prompt of the skill call.
    - If the tasks-preview answer is yes, and you cannot invoke a skill, tell the user to run `openspec-lite-tasks-preview`.
    - If the tasks-preview answer is no, recommend `openspec-lite-apply` as the next step, and end your turn.
-   - If no tasks-preview answer exists, and this reply does not ask the main language question, ask the tasks-preview question again.
+   - If no tasks-preview answer exists, ask the tasks-preview question again.

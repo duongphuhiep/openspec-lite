@@ -17,20 +17,27 @@
 
 ```javascript-pseudo-code
 // propose, before it fills plan.md; no question about the language
-const setting = readConfig("openspec/config.yaml")["openspec-lite"]?.["pseudo-code-language"]
+// a failed script, or another output line: go on, and show the command and the error text in the summary
+const setting = run("pseudo-code-setting.mjs")   // the key openspec-lite.pseudo-code-language
 
-if (setting === "none") {
+if (failed(setting)) {
+  addNoPseudoCodeComment()
+} else if (setting === "none") {
   addNoPseudoCodeComment()
 } else if (setting) {
   addPseudoCodeComment(setting)      // the comment pins the language of this plan
 } else {
   const { language, share } = run("project-language.mjs")   // see Default language detection
-  if (!language) {
+  if (failed(language) || !language) {
     addNoPseudoCodeComment()         // write no setting; a later run sets it after code exists
   } else {
-    runScript("write the key", language)   // a script writes the key, never the LLM
-    tellUserOnce(fixedMessage(language, share, "openspec/config.yaml"))
-    addPseudoCodeComment(language)
+    const write = run("pseudo-code-setting.mjs", language)   // a script writes the key, never the LLM
+    if (write === "written") {
+      tellUserOnce(fixedMessage(language, share, "openspec/config.yaml"))
+    } else if (write === "skipped") {  // an openspec-lite: key with no readable pseudo-code-language
+      tellUser(skippedNote(language))  // no write; the user adds the key by hand
+    }                                  // a failed write: only the error in the summary
+    addPseudoCodeComment(language)     // in each case of the write
   }
 }
 ```
@@ -39,7 +46,7 @@ if (setting === "none") {
 
 ```javascript-pseudo-code
 // project-language.mjs: Node only, no dependency, no network
-const files = gitLsFiles()
+const files = gitLsFiles()   // a failed git command: return null
   .filter(f => !isVendored(f) && !isGenerated(f) && !isToolFile(f))   // honors linguist-* of .gitattributes (git check-attr)
 
 function bytesPerLanguage(countAmbiguous) {
@@ -54,7 +61,7 @@ function bytesPerLanguage(countAmbiguous) {
 }
 
 // run 1: do not count an ambiguous extension, for example .h or .m
-const ranking = rankByBytes(bytesPerLanguage(() => null))   // the most popular language first
+const ranking = rankByBytes(bytesPerLanguage(() => null))   // the most popular language first; an exact tie in alphabetic order
 
 // run 2: count an ambiguous extension as the most popular language of run 1 that is one of its candidates,
 // for example .h as C when C is the first match; if no language of run 1 matches, do not count the file
@@ -62,7 +69,7 @@ const result = topLanguage(bytesPerLanguage(candidates =>
   ranking.find(language => candidates.includes(language)) ?? null))
 
 // take the top language, also when two languages are close in the byte share
-return result   // null when the repo has no programming language
+return result   // null when the repo has no programming language, or when git fails
 ```
 
 ## Non-Goals
@@ -111,23 +118,41 @@ Chose two runs of the count. The first run does not count an ambiguous extension
 ### Decision D9: Match an ambiguous extension to the most popular language of the first run
 Chose that the second run counts an ambiguous extension as the most popular language of the first run that is one of the languages of the extension. If no language of the first run matches, the second run does not count the file. Reason not checked. See Default language detection.
 
-### Decision D10: Ship `project-language.mjs` with the schema scripts 🤖
-Chose to put `project-language.mjs` in `assets/plan-lite/`, next to `plan-hash.mjs` and `plan-status.mjs`, so that propose runs `<schemaDir>/project-language.mjs`, because the skills find each shared script there. The new file bumps the schema version.
+### Decision D10: Ship both scripts with the schema scripts 🤖
+Chose to put `project-language.mjs` and `pseudo-code-setting.mjs` in `assets/plan-lite/`, next to `plan-hash.mjs` and `plan-status.mjs`, so that propose runs them from `<schemaDir>`, because the skills find each shared script there. The new files bump the schema version from 10 to 11, because each change to `assets/plan-lite/` bumps the version by 1 (`docs/design.md`).
 
 ### Decision D11: The output of `project-language.mjs` 🤖
-Chose one output line: `language: <name> <share>%`, or `language: none` when the repo has no programming language, because propose reads one line, as it reads the `ok:` line of `openspec-version.mjs`. `<share>` is the rounded percent of the bytes of all counted programming languages.
+Chose one output line: `language: <name> <share>%`, or `language: none`, because propose reads one line, as it reads the `ok:` line of `openspec-version.mjs`. `<share>` is the rounded percent of the bytes of all counted programming languages. The script prints `language: none` when the repo has no counted programming language, when each counted file is empty, and when `git ls-files` or `git check-attr` fails, for example in a folder with no git. The script always exits with code 0.
 
 ### Decision D12: The files that the count skips 🤖
-Chose to skip the tool folders and files that the old project type rule skips (`.git/`, `openspec/`, `node_modules/`, `apm_modules/`, `.apm-local/`, the agent harness folders, `apm.yml`, `apm.lock.yaml`, and each dot file), the folders `vendor/`, `dist/`, and `build/`, minified files such as `*.min.js`, and each file that `.gitattributes` marks `linguist-vendored`, `linguist-generated`, or `linguist-documentation`, because these files are not code that the user writes.
+Chose to skip each path with a folder or file name that starts with a dot (this covers `.git/`, `.apm-local/`, and the agent harness folders), each path with a folder named `openspec`, `node_modules`, `apm_modules`, `vendor`, `dist`, or `build` at any depth, minified files such as `*.min.js`, and each file that `.gitattributes` marks `linguist-vendored`, `linguist-generated`, or `linguist-documentation`, because these files are not code that the user writes. A file with `linguist-vendored=false` is counted also when a path rule skips it, as in Linguist. `apm.yml` and `apm.lock.yaml` need no rule, because no programming language has their extension.
 
 ### Decision D13: An extension that is not in the table is not counted 🤖
-Chose an extension table of the common programming languages, and to count no file whose extension is not in the table. Reason not checked.
+Chose an extension table of the common programming languages, and to count no file whose extension is not in the table. A `linguist-language` override to a name that is not in the table, for example a markup language, also makes the file not counted. The override matches a table name with no letter case, and with `-` as a space. Reason not checked.
 
 ### Decision D14: The text of the default message 🤖
 Chose this message: "I set the pseudo-code language of this repo to <language>, the main programming language of the repo (<share>% of the code). The agents write the pseudo-code of `plan.md` in this language to explain how a change works, and you read and edit that pseudo-code. Set the language that you know best in `openspec/config.yaml`, under `openspec-lite.pseudo-code-language`. Set `none` to get no pseudo-code. Old plans keep their language." Reason not checked.
 
-### Decision D15: The pseudo-code comment names the setting, not the project 🤖
-Chose to change the start of the pseudo-code comment from "this is a <language> project" to "write the pseudo-code in <language>, the pseudo-code language of `openspec/config.yaml`", because the language of the user can differ from the language of the repo, and the old text then states a false fact.
+### Decision D15: The pseudo-code comment names only the language 🤖
+Chose to change the start of the pseudo-code comment from "this is a <language> project" to "write the pseudo-code in <language>", because the language of the user can differ from the language of the repo, and the old text then states a false fact. Rejected a comment that names `openspec/config.yaml` as the source, because the comment pins the language of the plan, and in the skipped case the language does not come from `openspec/config.yaml`.
 
 ### Decision D16: A new script appends the setting
 Chose a new Node script with no YAML library that writes the key. The script appends the `openspec-lite:` block only when `openspec/config.yaml` has no top-level `openspec-lite:` key, because an append keeps the other keys and comments and needs no YAML parser.
+
+### Decision D17: The read mode and the output of `pseudo-code-setting.mjs` 🤖
+Chose one script with two modes. With no language, the script reads the key and prints `setting: <value>` or `setting: missing`, so that the LLM does not parse YAML. With a language, the script prints `written: <language>` or `skipped: <file> already has an openspec-lite: key`. The script reads a value with no quotes and no trailing comment, and an empty value is `missing`. The exit codes are 0 on each output, 1 on a file system error with a `pseudo-code-setting:` message, and 2 on a usage error.
+
+### Decision D18: The form of the appended block 🤖
+Chose a block with one comment line that says what the key is for and that `none` turns pseudo-code off, then `openspec-lite:` and `  pseudo-code-language: "<language>"`, after one empty line. The value is in double quotes, because a value such as `C#` or `C++` then stays a plain string. A missing `openspec/config.yaml` gets a new file with only the block.
+
+### Decision D19: A config.yaml with an `openspec-lite:` key and no readable setting 🤖
+Chose that propose does not write the setting, uses the language of `project-language.mjs` for the pseudo-code comment of this plan, and tells the user: "`openspec/config.yaml` has an `openspec-lite:` key with no `pseudo-code-language` key, so I did not write the setting. This plan uses <language>. To set the pseudo-code language, add `pseudo-code-language: <language>` under `openspec-lite:` in `openspec/config.yaml`. Set `none` to get no pseudo-code." The case comes up when the `openspec-lite:` block has no `pseudo-code-language` line, or when the block uses the flow form `{...}`, because the script reads only the block form. Rejected an insert of the line into the existing block, because the plan chose an append only (D16).
+
+### Decision D20: A failed script does not stop propose 🤖
+Chose that propose goes on when a script of the pseudo-code language rule fails or prints another line. If the read or the detection fails, `plan.md` gets no pseudo-code comment. If the write fails, `plan.md` gets the pseudo-code comment for the detected language. In each case, the summary shows the command and the error text. Rejected a stop of propose, because pseudo-code is a help and not a part of the plan.
+
+### Decision D21: An exact tie goes to the first name in alphabetic order 🤖
+Chose that two languages with the same byte count rank in alphabetic order, so that the output of `project-language.mjs` is the same on each run.
+
+### Decision D22: The count covers only the git files under the OpenSpec root 🤖
+Chose to run `git ls-files` from the OpenSpec root, so that in a monorepo the count covers only the files under the OpenSpec root, and not the whole git repo. Reason not checked.

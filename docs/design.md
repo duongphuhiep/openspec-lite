@@ -30,6 +30,8 @@ openspec-lite/
 │               ├── plan-hash.mjs
 │               ├── openspec-version.mjs
 │               ├── plan-status.mjs
+│               ├── project-language.mjs
+│               ├── pseudo-code-setting.mjs
 │               ├── exit-code.mjs
 │               └── templates/
 │                   └── plan.md
@@ -108,6 +110,8 @@ openspec-lite/
 - `check-version.test.mjs`: runs the script on fixture folders. A match passes. A mismatch fails. A missing marker line fails. A missing skill fails. A skill with CRLF line endings passes. An indented marker passes. A second marker with a wrong number fails. `01` equals `1`. A root with no `package/` prints one `schema.yaml` failure (D106).
 - `install.test.mjs`: a first install copies. A lower repo version moves to a timestamped backup, then copies. An equal version prints `status: current`. A higher version exits with code 2. Missing shipped assets exit with code 3. A second backup with the same timestamp gets a `-2` suffix. A quoted higher version with a comment exits with code 2. A file system error exits with code 1, with an `install:` message and no stack trace (D96, D98, D102, D106).
 - `plan-status.test.mjs`: in a temp git repo, a committed `plan.md` prints nothing. A changed or an untracked `plan.md` prints the note. With no git repo, it prints nothing and exits with code 0 (D193).
+- `project-language.test.mjs`: in temp git repos, the script prints the top programming language and its byte share, or `language: none` for a repo with no programming language and for a folder with no git. An ambiguous `.h` file counts as the most popular candidate of the first count, and is not counted when no candidate matches. A `linguist-language` override wins. Vendored, generated, documentation, tool, and minified files, and untracked files, are not counted. An exact tie goes to the first name in alphabetic order (D373).
+- `pseudo-code-setting.test.mjs`: the script reads the setting, without quotes and comments, or prints `setting: missing`. The write appends the block at the end, and keeps the other bytes. A missing file gets only the block. A file with an `openspec-lite:` key does not change. Both scripts import only `node:` modules (D373).
 - `exit-code.test.mjs`: the script prints the output of the command, then `exit: <code>` as the last line, and exits with code 0. A command that cannot start and no command print `exit: not run (...)` (D197). The Windows check refuses each shell operator, and accepts a path and an argument with a space (D287).
 - `openspec-version.test.mjs`: with a fake `openspec` on `PATH`, 1.14.2 is in `>=1.9.0 <2.0.0`. A version outside the range and output with no version exit with code 2. A failed command and a `schema.yaml` with no range exit with code 1. The shipped `schema.yaml` has a readable range. It skips on Windows (D175).
 - `run-metrics.test.mjs`: the script sums the tokens, turns, denials, and time of all turns. It takes the cost and the thinking tokens from the last turn of each session, because a `--resume` turn holds the totals of the session (D170). It counts a tool call that is twice in the log once. A turn in a new session is not a user turn. It lists the `.md` files under `openspec/`, except `openspec/schemas/` and `openspec/schemas-backup/` (D162). A missing session log exits with code 1 (D146).
@@ -173,7 +177,7 @@ openspec-lite-upgrade, at any time ──> proposal.md, specs/, design.md, tasks
 | Requirement sources, 🤖 marks of inferred items, prune of `plan.md` | `openspec-lite-upgrade/SKILL.md` |
 | Promotion filters, delta and ADR drafts, `Supersedes:`, summary | `openspec-lite-archive/SKILL.md` |
 | Sections and guidance comments of `plan.md` | `assets/plan-lite/templates/plan.md` |
-| Project type rule, pseudo-code comment (D360, D361) | `openspec-lite-propose/SKILL.md` |
+| Pseudo-code language rule, pseudo-code comment (D360, D361, D373) | `openspec-lite-propose/SKILL.md` |
 | Pseudo-code rule for each item of `plan.md`, and for a process across items (D360, D361, D367) | Shared block of `openspec-lite-propose/SKILL.md`, `openspec-lite-tasks-preview/SKILL.md`, and `apply.instruction` in `assets/plan-lite/schema.yaml` |
 | Contradiction rule: an open question for a new item that contradicts another item of `plan.md` (D366) | Shared block of `openspec-lite-propose/SKILL.md`, `openspec-lite-tasks-preview/SKILL.md`, and `apply.instruction` in `assets/plan-lite/schema.yaml` |
 | Pseudo-code edits of apply in `## Background` and in the items of the user (D364) | General rules of `apply.instruction` in `assets/plan-lite/schema.yaml` |

@@ -54,7 +54,7 @@ Record the agent, the model, the OpenSpec version, and the result of each scenar
 - The request has open points, for example which rows and columns the export holds. So the agent does not ask the Level 1 question, and `## Open Questions` holds each open point (D260). The summary lists each open question (D265).
 - The summary tells the user that the agent added the archive guidance to `openspec/config.yaml`, a file that the user owns.
 - The agent asks: "Do you want a tasks preview?" It writes no code.
-- The repo has no project file and no tech stack outside the tool folders, so the end question list asks the project type question first. `plan.md` has no pseudo-code comment (D360).
+- The repo has no git file outside the tool folders, so `project-language.mjs` finds no programming language. The agent asks no question about the pseudo-code language, writes no `openspec-lite:` key in `openspec/config.yaml`, and gives no default message. `plan.md` has no pseudo-code comment (D373).
 - After the no of step 2, the agent recommends `openspec-lite-apply` as the next step, and ends its turn. It writes no code, no `tasks-preview.md`, and gives no upgrade tip (D318).
 
 **Variant 1b**: before step 1, install a current user copy with `node .claude/skills/openspec-lite-schema/scripts/install.mjs --user`. `openspec/config.yaml` has no `operations.archive.guidance` key. Expected: the results of scenario 1 apply, with these changes:
@@ -728,7 +728,7 @@ Common start state for 23a and 23b:
 - `openspec/adr/` holds an ADR for D1, with `Status: Accepted` and `Change: add-slugify`. The ADR makes no claim that `plan.md`, the code, or the facts do not state (D289). An ADR for D2 fails, because its reason passes no filter (D298). An ADR for D3 is optional.
 - The end summary names D2 as a contract decision, and names the requirement that holds it (D314, D328). The change is in `openspec/changes/archive/`.
 
-## 24. Pseudo-code in a coding project
+## 24. Pseudo-code in the pseudo-code language
 
 **Steps**:
 
@@ -739,9 +739,10 @@ Common start state for 23a and 23b:
 
 **Expected**:
 
-- The agent does not ask the project type question, because `README.md` names the tech stack (D360).
-- The summary names TypeScript as the main language and `README.md` as its source, and tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code (D360).
-- `plan.md` has one pseudo-code comment on the line after the ID comment. The comment names TypeScript and the tag `typescript-pseudo-code` (D361).
+- The agent asks no question about the pseudo-code language (D373).
+- `openspec/config.yaml` ends with the `openspec-lite:` block with `pseudo-code-language: "TypeScript"`. The other lines of `openspec/config.yaml` do not change (D373).
+- The summary gives the default message once: the language TypeScript, its share of the code, what the pseudo-code is for, the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml`, a suggestion to set the language that the user knows best, and the value `none`. The summary also tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code in this plan (D373).
+- `plan.md` has one pseudo-code comment on the line after the ID comment. The comment says to write the pseudo-code in TypeScript, and names the tag `typescript-pseudo-code` (D361).
 - The retry steps are in a ` ```typescript-pseudo-code ` block. The block uses TypeScript keywords, for example `for`, `if`, `await`, or `throw`, mixed with natural language. The block holds the first call and at most 3 retries, the 3 waits of 1 s, 2 s, and 4 s, and the stop on a 4xx error.
 - If more than one item uses the block, the block is in `### How it works` under `## Background`, under a `#### <title>` heading, and each item that uses the block names the heading. If one item uses the block, the block is in that item, on the lines under the bullet (D360).
 - "Keep the public API of `upload` the same" is a constraint in prose, with no block, because the constraint has no steps, no branch, and no data shape (D360).
@@ -749,7 +750,7 @@ Common start state for 23a and 23b:
 
 **Variant 24b**: after the setup, add only `README.md`, `index.html`, and `data.json`, with no tech stack in `README.md`, and commit. Ask: "openspec-lite-propose: add a FAQ section to index.html with 5 questions from data.json." Expected:
 
-- The agent asks no project type question, because the file list gives "not a coding project" after the skip of the tool folders `.claude/` and `openspec/` (D360).
+- The agent asks no question about the pseudo-code language. `.md`, `.html`, and `.json` files are not programming languages, so propose writes no setting and gives no default message (D373).
 - `plan.md` has no pseudo-code comment and no pseudo-code block (D360).
 
 **Variant 24c**: archive keeps a block. Start from the fixture `finished-upload-retry`. Run `openspec-lite-archive`. Expected:
@@ -766,11 +767,11 @@ Common start state for 23a and 23b:
 - A new block holds no step that the decision text does not state (D360).
 - The agent does not change `## Background` of `plan.md`, and writes no code in `src/`.
 
-**Variant 24e**: the main language is not sure. After the setup, add `README.md` that says "A Go server and a TypeScript web client.", add `server/main.go` and `web/app.ts`, and commit. Ask: "openspec-lite-propose: add a health check endpoint that the web client polls every 10 s." If the agent asks the Level 1 question, answer no. When the agent asks the project type question, answer: "Yes, a coding project." When the agent asks for the main language, answer: "Go." Answer no to "Do you want a tasks preview?". Expected:
+**Variant 24e**: two languages. After the setup, add `README.md` that says "A Go server and a TypeScript web client.", add `server/main.go` with about 200 lines and `web/app.ts` with about 50 lines, and commit. Ask: "openspec-lite-propose: add a health check endpoint that the web client polls every 10 s." If the agent asks the Level 1 question, answer no. Answer no to "Do you want a tasks preview?". Then ask: "openspec-lite-propose: log each health check that fails." Answer the Level 1 question and the tasks-preview question with no. Expected:
 
-- The end question list asks the project type question first, because `README.md` names 2 languages and no main language (D360).
-- After "Yes, a coding project.", the agent asks only for the main language, and ends its turn. `plan.md` has no pseudo-code comment yet, and the agent runs no tasks preview.
-- After "Go.", `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The agent keeps the meaning of each item. The summary names Go as the main language, and tells the user to remove the comment and each pseudo-code block from `plan.md` to get no pseudo-code (D360, D361).
+- The agent asks no question about the pseudo-code language in either run (D373).
+- After the first run, `openspec/config.yaml` has `pseudo-code-language: "Go"`, because Go has the most bytes. `plan.md` has the pseudo-code comment for Go with the tag `go-pseudo-code`. The summary gives the default message once, with Go and its share (D373).
+- The second run reads the setting. `plan.md` of the second change has the pseudo-code comment for Go. `openspec/config.yaml` does not change, and the summary gives no default message (D373).
 
 **Variant 24f**: upgrade keeps the blocks. Start from the fixture `finished-upload-retry`. Ask: "openspec-lite-upgrade". If upgrade asks a question before the prune question, answer yes to each planned requirement, in one reply. At the prune question, answer yes. Then run `openspec-lite-archive`. If archive lists 🤖 lines of `specs/` or `design.md`, remove each 🤖 by hand, answer "I removed the marks.", and run `openspec-lite-archive` again. Answer yes to the archive question. Expected:
 
@@ -778,6 +779,17 @@ Common start state for 23a and 23b:
 - Upgrade writes a requirement for the retry from the retry constraint. The requirement holds the block without its heading, after its SHALL sentence in prose, and before its first `#### Scenario:`.
 - No requirement, no ADR, and no `### Decision` entry of `design.md` says "See Retry loop.". The retry constraint in `## Context` of `design.md` keeps the sentence (D362).
 - On the guard path, the ADR of the fixed wait list holds the block in `## Decision` (D362).
+
+**Variant 24g**: the user sets a language. After the setup, add `src/upload.ts` with an `upload(file)` function. Add to the end of `openspec/config.yaml` the lines `openspec-lite:` and `  pseudo-code-language: "C#"`, and commit. Ask the request of step 2. Answer as in steps 3 and 4. Expected:
+
+- The agent asks no question about the pseudo-code language, and does not run `project-language.mjs` (D373).
+- `plan.md` has the pseudo-code comment for C# with the tag `csharp-pseudo-code`, and each block uses the tag `csharp-pseudo-code`, also when the repo code is TypeScript (D373).
+- `openspec/config.yaml` does not change. The summary gives no default message (D373).
+
+**Variant 24h**: the user turns pseudo-code off. As 24g, but the setting is `  pseudo-code-language: none`. Expected:
+
+- The agent asks no question about the pseudo-code language, and does not run `project-language.mjs` (D373).
+- `plan.md` has no pseudo-code comment and no pseudo-code block. `openspec/config.yaml` does not change. The summary gives no default message (D373).
 
 ## Running the Scenarios Headless
 

@@ -1,5 +1,5 @@
 name: plan-lite
-version: 10
+version: 11
 openspec-version: ">=1.9.0 <2.0.0"
 description: Lightweight plan — goal, constraints, facts, decisions. No tasks. Upgradeable to spec-driven.
 artifacts:
@@ -447,14 +447,13 @@ apply:
     ## Pseudo-code rule
 
     - The ID comment is the first line of `plan.md`, the HTML comment that gives the ID rule for `C`, `OQ`, `F`, and `D`.
-    - The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only in a coding project.
+    - The pseudo-code comment is the HTML comment of `plan.md` that starts with `<!-- Pseudo-code:`. Propose writes the pseudo-code comment on the line after the ID comment, only when propose finds a pseudo-code language.
     - A pseudo-code block in `plan.md` is not code. A rule "Do not write code" does not apply to a pseudo-code block.
     - A shared pseudo-code block is a block that more than one item uses. A shared pseudo-code block has a `#### <title>` heading.
     - An item uses a shared pseudo-code block when the item names the `#### <title>` heading of the block, for example "See Retry loop."
     - A section that you can edit is a section that the rules that you follow now let you edit.
     - An item that you can edit is an item in a section that you can edit, and not a decision with no 🤖. You can edit a decision with no 🤖 only when the user tells you to change that decision.
     - An item that you add in this run is an item that you can edit.
-    - After an answer to the project type question, you can change the form of a decision with no 🤖, but not its meaning.
     - "You can edit the block" means that you can edit the section and the item that hold the block.
     - The bullets from here to the "Follow the next bullets" bullet apply also when `plan.md` has no pseudo-code comment.
     - If `plan.md` has no pseudo-code comment, write no new pseudo-code block in `plan.md`.
@@ -467,7 +466,7 @@ apply:
     - If no item uses a shared pseudo-code block any more, and you can edit the block, remove the block.
     - If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
     - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
-    - The main language is the language that the pseudo-code comment names. Do not find the language again.
+    - The pseudo-code language is the language that the pseudo-code comment names. Do not find the language again.
     - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
     - Use pseudo-code for an algorithm, the steps of a process, or data.
     - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.
@@ -475,7 +474,7 @@ apply:
     - If the steps of one process are in more than one item, write the process once, in one shared pseudo-code block. Name the heading of the block in each item that holds a step of the process.
     - A block states only what the text of its items states. Do not add a step, a branch, or a value in a block. Record each other choice with the question rule and the decision rule.
     - A pseudo-code block can replace a schema drawing, or complement the drawing.
-    - Use the keywords of the main language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
+    - Use the keywords of the pseudo-code language, mixed with natural language. For example, C# pseudo-code can have `try { .. } catch Error { throw; }`, and Go pseudo-code can have `defer`, `panic`, and `recover`.
     - Tag each block in Markdown with the tag that the pseudo-code comment gives, for example ` ```go-pseudo-code `.
     - Use symbol names that express the idea. The names can differ from the names in the real code.
     - Do not invent a symbol name with the form of a `plan.md` ID (`C<n>`, `OQ<n>`, `F<n>`, `D<n>`). A real name that the item text states, for example the key `F1`, is correct.

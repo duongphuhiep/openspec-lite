@@ -271,7 +271,7 @@ The guard path:
 2. Read the `version` line from `<schemaDir>/schema.yaml`. If item 1 found no plan-lite schema, the file is missing.
 3. Compare the version with the shipped version:
 
-   Shipped schema version: 10
+   Shipped schema version: 11
 
    - If the version equals the shipped version, and `<schemaDir>` is the repo copy, go to item 4 of the schema check.
    - If the version equals the shipped version, `<schemaDir>` is the user copy, and `openspec/config.yaml` has the archive guidance item, show the user schema warning. Then go to item 4 of the schema check.

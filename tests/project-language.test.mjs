@@ -1,0 +1,106 @@
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const tmpRoot = mkdtempSync(join(tmpdir(), "openspec-lite-test-"));
+after(() => rmSync(tmpRoot, { recursive: true, force: true }));
+
+const script = fileURLToPath(new URL("../package/skills/openspec-lite-schema/assets/plan-lite/project-language.mjs", import.meta.url));
+let n = 0;
+const run = (cwd) => spawnSync(process.execPath, [script], { cwd, encoding: "utf8" }).stdout;
+
+// A git repo with the files of `files` ({ path: size or text }), each file added to the index.
+function repo(files, untracked = {}) {
+  const dir = join(tmpRoot, `r${n++}`);
+  mkdirSync(dir);
+  spawnSync("git", ["init", "-q"], { cwd: dir });
+  const write = (set) => {
+    for (const [path, body] of Object.entries(set)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), typeof body === "number" ? "x".repeat(body) : body);
+    }
+  };
+  write(files);
+  spawnSync("git", ["add", "-A"], { cwd: dir });
+  write(untracked);
+  return dir;
+}
+
+test("a JavaScript repo gives JavaScript 100%", () => {
+  assert.equal(run(repo({ "a.js": 10, "lib/b.mjs": 30, "README.md": 500 })), "language: JavaScript 100%\n");
+});
+
+test("the share is the rounded percent of the counted bytes", () => {
+  assert.equal(run(repo({ "a.go": 200, "b.ts": 100 })), "language: Go 67%\n");
+});
+
+test("a repo with only .md and .json files gives none", () => {
+  assert.equal(run(repo({ "README.md": 10, "data.json": 10 })), "language: none\n");
+});
+
+test("a folder with no git repo gives none", () => {
+  const dir = mkdtempSync(join(tmpdir(), "openspec-lite-nogit-"));
+  try {
+    writeFileSync(join(dir, "a.js"), "x");
+    assert.equal(run(dir), "language: none\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a .h file counts as C when run 1 gives C", () => {
+  // Without the .h file, Python wins. The .h file counts as C, so C wins.
+  assert.equal(run(repo({ "a.c": 10, "b.py": 50, "c.h": 100 })), "language: C 69%\n");
+});
+
+test("a .h file counts as the most popular candidate of run 1, not only the top language", () => {
+  // Run 1: Go first, C++ second. C++ is the first candidate of .h in the ranking.
+  assert.equal(run(repo({ "a.go": 100, "b.cpp": 50, "c.h": 100 })), "language: C++ 60%\n");
+});
+
+test("a .h file in a Go repo is not counted", () => {
+  assert.equal(run(repo({ "a.go": 10, "b.h": 1000 })), "language: Go 100%\n");
+});
+
+test("a linguist-language override wins over the extension", () => {
+  assert.equal(run(repo({ "a.js": 10, "b.txt": 100, ".gitattributes": "*.txt linguist-language=Rust\n" })), "language: Rust 91%\n");
+});
+
+test("vendored, generated, documentation, tool, and minified files are skipped", () => {
+  const dir = repo({
+    "a.py": 10,
+    "vendor/v.js": 1000,
+    "dist/d.js": 1000,
+    "x/node_modules/m.js": 1000,
+    "openspec/schemas/s.mjs": 1000,
+    ".claude/hook.js": 1000,
+    "app.min.js": 1000,
+    "gen.js": 1000,
+    "docs/doc.js": 1000,
+    ".gitattributes": "gen.js linguist-generated\ndocs/** linguist-documentation\n",
+  });
+  assert.equal(run(dir), "language: Python 100%\n");
+});
+
+test("linguist-vendored=false keeps a file that the path rules skip", () => {
+  const dir = repo({ "a.py": 10, "vendor/v.js": 100, ".gitattributes": "vendor/** linguist-vendored=false\n" });
+  assert.equal(run(dir), "language: JavaScript 91%\n");
+});
+
+test("an untracked file is not counted", () => {
+  assert.equal(run(repo({ "a.py": 10 }, { "b.js": 1000 })), "language: Python 100%\n");
+});
+
+test("an exact tie goes to the first name in alphabetic order", () => {
+  assert.equal(run(repo({ "a.rs": 10, "b.go": 10 })), "language: Go 50%\n");
+});
+
+test("the script imports only node: modules", () => {
+  const imports = [...readFileSync(script, "utf8").matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
+  assert.ok(imports.length > 0);
+  for (const name of imports) assert.match(name, /^node:/);
+});
