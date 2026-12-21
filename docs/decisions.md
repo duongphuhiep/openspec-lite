@@ -140,7 +140,7 @@ The full history up to D358 is in `docs/decisions-archive.md` and in git.
 - **D216, D219, D323** End check reads the files: apply reads each file that it added or changed, and records each criterion (1) or (3) choice that no decision holds. Why: the missed choices were only in the code, not in the reply.
 - **D221, D234** Table of 🤖 decisions: at the end, apply and the tasks preview show `| Decision | Criterion | Why |` for each 🤖 decision that they added, and remove each one that matches no criterion. Why: the table makes the agent check each decision, and shows the reviewer why each mark exists.
 - **D274, D275, D276** Conflicts: a conflict with a 🤖 decision updates the decision with no question. Only a conflict with a constraint or a decision with no 🤖 becomes an open question. The tasks preview does the same. Why: a choice of the user needs the user.
-- **D353, D356, D357** Preview delete: if the test check and the done check pass, apply deletes `tasks-preview.md` and keeps `plan.md`. A failed check keeps the preview. Why: the user reviews the code, not the preview, and a run that stops still needs the guide.
+- **D353, D356, D357** Preview delete: if the test check and the done check pass, apply deletes `tasks-preview.md` and keeps `plan.md`. A failed check keeps the preview. After the delete, apply gives no other note about the preview, for example no stale note, because the note is about a file that no longer exists. Why: the user reviews the code, not the preview, and a run that stops still needs the guide.
 
 ## upgrade
 

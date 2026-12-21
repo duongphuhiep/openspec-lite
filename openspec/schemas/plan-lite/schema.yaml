@@ -197,7 +197,7 @@ apply:
        - If the delete of tasks-preview.md fails, name the error, and say that tasks-preview.md stays. Then go on with item 4. Do not follow the failure rule for this delete.
        - If the test check or the done check fails, keep tasks-preview.md as a guide for the next run.
     4. Give the end summary:
-       - If you deleted tasks-preview.md in item 3, say that you deleted tasks-preview.md, and that plan.md stays.
+       - If you deleted tasks-preview.md in item 3, say that you deleted tasks-preview.md, and that plan.md stays. Give no other note about the preview, for example no stale note.
        - If you did not delete tasks-preview.md in this run, and tasks-preview.md does not exist now, give no note about the preview.
        - If you run step 6 again after a reply, list only the items that you added, changed, or removed after the reply.
        - If you run step 6 again after a reply, show the table only for the 🤖 decisions that you added after the reply. If you added no 🤖 decision after the reply, show no table.
