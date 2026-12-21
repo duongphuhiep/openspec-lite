@@ -5,7 +5,7 @@ Change: pseudo-code-language-setting
 
 ## Context
 
-The LLM does not edit `openspec/config.yaml` by hand.
+Propose does not edit `openspec/config.yaml` by hand. Only `pseudo-code-setting.mjs` writes the pseudo-code language setting.
 
 ## Decision
 

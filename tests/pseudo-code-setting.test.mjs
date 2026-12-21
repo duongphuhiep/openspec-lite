@@ -60,6 +60,8 @@ test("the read gives the value without quotes and comments, and missing when the
     ["\uFEFFopenspec-lite:\n  pseudo-code-language: Go\n", "Go"],
     ["openspec-lite:\r\n  pseudo-code-language: Go\r\n", "Go"],
     ["openspec-lite:\n  pseudo-code-language: None\n", "none"],
+    ["openspec-lite:\n  pseudo-code-language: false\n", "none"],
+    ["openspec-lite:\n  pseudo-code-language: Off\n", "none"],
     ["openspec-lite:\n  pseudo-code-language: null\n", "missing"],
     ["openspec-lite:\n  pseudo-code-language: ~\n", "missing"],
     ["openspec-lite:\n  sub:\n    pseudo-code-language: Go\n", "missing"],

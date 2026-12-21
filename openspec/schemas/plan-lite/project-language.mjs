@@ -20,14 +20,28 @@ const EXTENSIONS = {
 const AMBIGUOUS = { h: ["C", "C++", "Objective-C"], m: ["Objective-C", "MATLAB"], pl: ["Perl", "Prolog"], v: ["Verilog", "Coq"] };
 const BY_EXTENSION = Object.fromEntries(Object.entries(EXTENSIONS).flatMap(([lang, exts]) => exts.map((e) => [e, [lang]])));
 Object.assign(BY_EXTENSION, AMBIGUOUS);
+// Common Linguist aliases for a linguist-language override.
+const ALIASES = { cpp: "C++", csharp: "C#", golang: "Go", js: "JavaScript", ts: "TypeScript", py: "Python", rb: "Ruby", sh: "Shell", bash: "Shell", objc: "Objective-C" };
 const LANGUAGES = new Set([...Object.keys(EXTENSIONS), ...Object.values(AMBIGUOUS).flat()]);
 const BY_LOWER_NAME = Object.fromEntries([...LANGUAGES].map((l) => [l.toLowerCase(), l]));
 
-// Tool files, vendored files, and build output are not code that the user writes.
-const SKIP_SEGMENTS = new Set(["openspec", "node_modules", "apm_modules", "vendor", "dist", "build"]);
+// Tool files, vendored files, build output, and documentation are not code that the user writes.
+// The vendored folders and the documentation folders come from vendor.yml and documentation.yml of Linguist.
+const SKIP_SEGMENTS = new Set([
+  "openspec", "node_modules", "apm_modules", "vendor", "dist", "build", "extern", "external", "externals",
+  "third_party", "third-party", "thirdparty", "3rd_party", "3rd-party", "3rdparty", "documentation",
+]);
+// A folder that Linguist skips only as the first folder of the path.
+const SKIP_FIRST = new Set(["deps", "doc", "docs", "man", "examples", "demo", "demos", "sample", "samples"]);
 const skipPath = (path) => {
-  const parts = path.split("/");
-  return parts.some((p) => p.startsWith(".") || SKIP_SEGMENTS.has(p)) || /\.min\.[^./]+$/.test(path);
+  const parts = path.toLowerCase().split("/");
+  const folders = parts.slice(0, -1);
+  return (
+    parts.some((p) => p.startsWith(".")) ||
+    folders.some((p) => SKIP_SEGMENTS.has(p)) ||
+    SKIP_FIRST.has(folders[0]) ||
+    /\.min\.[^./]+$/.test(path)
+  );
 };
 
 const git = (args, input) => spawnSync("git", args, { encoding: "utf8", input, maxBuffer: 1 << 30 });
@@ -39,7 +53,7 @@ function main() {
   if (tracked.length === 0) return null;
 
   // Output of check-attr -z: <path> NUL <attribute> NUL <value> NUL, for each path and attribute.
-  const names = ["linguist-language", "linguist-vendored", "linguist-generated", "linguist-documentation"];
+  const names = ["linguist-language", "linguist-vendored", "linguist-generated", "linguist-documentation", "linguist-detectable"];
   const ca = git(["check-attr", "-z", "--stdin", ...names], tracked.join("\0"));
   if (ca.status !== 0) return null;
   const attrs = {};
@@ -52,12 +66,14 @@ function main() {
     const on = (n) => a[n] === "set" || a[n] === "true";
     if (on("linguist-generated") || on("linguist-documentation")) continue;
     if (on("linguist-vendored")) continue;
+    if (a["linguist-detectable"] === "unset" || a["linguist-detectable"] === "false") continue;
     // linguist-vendored=false keeps a file that the path rules skip, as in Linguist.
     if (skipPath(path) && !(a["linguist-vendored"] === "unset" || a["linguist-vendored"] === "false")) continue;
     const override = a["linguist-language"];
     let candidates;
     if (override && !["unspecified", "unset", "set"].includes(override)) {
-      const lang = BY_LOWER_NAME[override.toLowerCase().replace(/-/g, " ")] ?? BY_LOWER_NAME[override.toLowerCase()];
+      const name = override.toLowerCase();
+      const lang = BY_LOWER_NAME[name.replace(/-/g, " ")] ?? BY_LOWER_NAME[name] ?? ALIASES[name];
       if (!lang) continue; // an override to a language that is not a programming language of the table
       candidates = [lang];
     } else {
@@ -91,7 +107,8 @@ function main() {
   const ranking = count(() => null).map(([lang]) => lang);
   // Run 2 counts an ambiguous extension as the most popular language of run 1 that is one of its candidates.
   // If run 1 has none of its candidates, run 2 counts the extension as its first candidate.
-  // ponytail: in an Objective-C repo with no .mm file, .h falls back to C. Add content heuristics, as Linguist has, if that matters.
+  // ponytail: in an Objective-C repo with no .mm file, .h falls back to C, and in a MATLAB repo, .m falls back to Objective-C.
+  // Add content heuristics, as Linguist has, if that matters.
   const result = count((candidates) => ranking.find((lang) => candidates.includes(lang)) ?? candidates[0]);
   if (result.length === 0) return null;
   const all = result.reduce((sum, [, bytes]) => sum + bytes, 0);

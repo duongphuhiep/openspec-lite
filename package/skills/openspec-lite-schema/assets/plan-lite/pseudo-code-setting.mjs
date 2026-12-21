@@ -1,6 +1,6 @@
 // Usage: node pseudo-code-setting.mjs <config.yaml> [<language>]
 // With no <language>: reads the key openspec-lite.pseudo-code-language, and prints "setting: <value>" or "setting: missing".
-// The read gives "none" for each letter case of none, and "missing" for an empty value, null, or ~.
+// The read gives "none" for each letter case of none, false, off, and no, and "missing" for an empty value, null, or ~.
 // With <language>: if <config.yaml> has no top-level "openspec-lite:" key, appends the openspec-lite: block with the key,
 // and prints "written: <language>". A missing <config.yaml> gets a new file with only the block.
 // If <config.yaml> already has a top-level "openspec-lite:" key, it changes nothing, and prints "skipped: <config.yaml> already has an openspec-lite: key".
@@ -47,7 +47,7 @@ try {
     // The flow form on one line: openspec-lite: { pseudo-code-language: Go }.
     const flow = head.map((l) => l.match(/^["']?openspec-lite["']?\s*:\s*\{.*?["']?pseudo-code-language["']?\s*:\s*("[^"]*"|'[^']*'|[^,}]*)/)).find(Boolean);
     if (flow) value = parse(flow[1].trim());
-    if (/^none$/i.test(value)) value = "none";
+    if (/^(none|false|off|no)$/i.test(value)) value = "none";
     if (/^(null|~)$/i.test(value)) value = "";
     console.log(`setting: ${value || "missing"}`);
   } else if (start >= 0 || /^["']?openspec-lite["']?\s*:/m.test(text)) {

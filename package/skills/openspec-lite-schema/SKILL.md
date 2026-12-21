@@ -183,6 +183,7 @@ operations:
 ```
 
 - If `openspec/config.yaml` exists, and the file is not valid YAML or has more than one `operations:` key, do not edit the file. Name the error, and show the guidance item block for a manual edit.
+- If `openspec/config.yaml` has a YAML document end line `...`, and a rule of this section edits the file, do not edit the file. Show the guidance item block, and tell the user to add the block above the `...` line. A key after the `...` line starts a second YAML document, and OpenSpec then ignores the whole `openspec/config.yaml`.
 - When you edit `openspec/config.yaml`, keep the other keys, the other items, and the comments.
 - Never add a second `operations:` key. If `openspec/config.yaml` has a second `operations:` key, OpenSpec ignores the whole `openspec/config.yaml`.
 - If `openspec/config.yaml` is missing, create `openspec/config.yaml` with only the guidance item block.

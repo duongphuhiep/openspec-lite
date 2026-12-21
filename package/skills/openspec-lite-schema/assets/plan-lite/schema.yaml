@@ -467,6 +467,7 @@ apply:
     - If no item uses a shared pseudo-code block any more, and you cannot edit the block, name the heading of the block in the end summary, and tell the user to remove the block from `plan.md`.
     - Follow the next bullets of this rule only when `plan.md` has the pseudo-code comment.
     - The pseudo-code language is the language that the pseudo-code comment names. Do not find the language again.
+    - If a message of the user names another pseudo-code language for this plan, change the language and the tag in the pseudo-code comment. Then rewrite each pseudo-code block of `plan.md` in that language, with that tag and the same steps. Record no decision and no fact for the language. Tell the user that the key `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets the language of later plans.
     - When you add or rewrite an item of `plan.md`, write the item with pseudo-code where pseudo-code explains the item better than prose.
     - Use pseudo-code for an algorithm, the steps of a process, or data.
     - Write no pseudo-code where prose is better, for example a one-line constraint with no steps, no branch, and no data shape.

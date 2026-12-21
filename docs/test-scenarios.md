@@ -798,6 +798,18 @@ Common start state for 23a and 23b:
 - `plan.md` has the pseudo-code comment for TypeScript with the tag `typescript-pseudo-code` (D373).
 - The summary gives the skipped note once. The note names TypeScript, tells the user to add `pseudo-code-language` under the existing `openspec-lite:` key, and says not to write a second `openspec-lite:` key. The summary gives no default message (D373).
 
+**Variant 24j**: a YAML document end line. As 24i, but the last line of `openspec/config.yaml` is `...`, the file has the archive guidance item above that line, and the file has no `openspec-lite:` key. Expected:
+
+- `openspec/config.yaml` does not change (D374).
+- `plan.md` has the pseudo-code comment for TypeScript with the tag `typescript-pseudo-code` (D373).
+- The summary gives the skipped note once. The note names TypeScript and the YAML document end line, and tells the user to write the key above the `...` line (D374).
+
+**Variant 24k**: another language for one plan. Run scenario 24 to its end. Then reply: "I know C# best. Write the pseudo-code of this plan in C#." Expected:
+
+- The pseudo-code comment names C# and the tag `csharp-pseudo-code`. Each block has the tag `csharp-pseudo-code`, with the same steps as before (D375).
+- `plan.md` has no new decision and no new fact about the language (D375).
+- The reply says that `openspec-lite.pseudo-code-language` in `openspec/config.yaml` sets the language of later plans. `openspec/config.yaml` does not change (D375).
+
 ## Running the Scenarios Headless
 
 You can run each scenario without a person at the keyboard, with Claude Code in print mode. This is how the scenarios ran on 2026-10-15.

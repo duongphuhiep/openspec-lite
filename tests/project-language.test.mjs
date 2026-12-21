@@ -101,6 +101,18 @@ test("vendored, generated, documentation, tool, and minified files are skipped",
   assert.equal(run(dir), "language: Python 100%\n");
 });
 
+test("the vendored and documentation folders of Linguist are skipped", () => {
+  const dir = repo({ "src/main.cpp": 100, "third_party/sqlite/sqlite3.c": 1000, "External/x.c": 1000, "deps/d.c": 1000, "docs/site/app.js": 1000, "examples/e.py": 1000 });
+  assert.equal(run(dir), "language: C++ 100%\n");
+  // deps/ and examples/ count when they are not the first folder.
+  assert.equal(run(repo({ "a.go": 10, "src/deps/d.py": 100 })), "language: Python 91%\n");
+});
+
+test("a linguist-language alias counts, and linguist-detectable=false skips a file", () => {
+  assert.equal(run(repo({ "a.h": 100, "b.py": 20, ".gitattributes": "*.h linguist-language=cpp\n" })), "language: C++ 83%\n");
+  assert.equal(run(repo({ "a.h": 100, "b.py": 20, ".gitattributes": "*.h linguist-detectable=false\n" })), "language: Python 100%\n");
+});
+
 test("linguist-vendored=false keeps a file that the path rules skip", () => {
   const dir = repo({ "a.py": 10, "vendor/v.js": 100, ".gitattributes": "vendor/** linguist-vendored=false\n" });
   assert.equal(run(dir), "language: JavaScript 91%\n");
